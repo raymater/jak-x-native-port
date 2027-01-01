@@ -1,0 +1,4 @@
+#!/bin/bash
+# Links the macOS program: Zig stands in for the linker. Called by cargo (see tools/cross-build.sh).
+a=(); skip=; for x in "$@"; do if [ -n "$skip" ]; then skip=; continue; fi; case "$x" in -arch|-isysroot) skip=1;; -mmacosx-version-min=*|-Wl,-dead_strip|-lgcc_s) ;; *) a+=("$x");; esac; done
+exec "$ZIG" cc -target x86_64-macos.13.0 "${a[@]}"

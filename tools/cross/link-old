@@ -1,0 +1,7 @@
+#!/bin/bash
+# Links the 32-bit program for old Windows (2000 and later): no recent C library, and only the functions Windows 2000 has.
+a=(); out=; while [ $# -gt 0 ]; do case "$1" in -o) out="$2"; shift;; *.o|*.rlib|*.a|*.lib) a+=("$1");; esac; shift; done
+U="$OLD/libunwind.lib"; if [ ! -s "$U" ]; then # Zig builds it for whoever asks: it is taken from what Zig keeps
+    printf 'int main(void){return 0;}' > "$OLD/x.c"; export ZIG_GLOBAL_CACHE_DIR="$OLD/zig" ZIG_LOCAL_CACHE_DIR="$OLD/zig"; "$ZIG" cc -target x86-windows-gnu -mcpu=prescott "$OLD/x.c" -o "$OLD/x.exe" -lunwind >/dev/null 2>&1; f="$(ls -t "$ZIG_GLOBAL_CACHE_DIR"/o/*/libunwind.lib "$ZIG_GLOBAL_CACHE_DIR"/o/*/unwind.lib 2>/dev/null | head -1)"; [ -n "$f" ] && cp "$f" "$U" || { echo "libunwind not found"; exit 1; }
+fi
+exec "$ZIG" lld-link -nologo -machine:x86 -subsystem:windows,5.0 -osversion:5.0 -entry:_start_old -opt:ref,icf -safeseh:no -nodefaultlib -dynamicbase:no -largeaddressaware -debug:none "-out:$out" "${a[@]}" "$OLD"/lib*.a "$U"

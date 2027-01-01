@@ -1,0 +1,23 @@
+[package]
+name = "ps2rt"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Native port of Jak X: Combat Racing (PS2) for Linux, Windows and macOS, and its installer"
+license = "MIT"
+publish = false
+
+[dependencies]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "allow"
+
+# The console's integers wrap and its shifts use the low bits only: checks would stop correct programs.
+[profile.dev]
+opt-level = 2
+overflow-checks = false
+[profile.release]
+debug = "line-tables-only"
+overflow-checks = false
+codegen-units = 4
+lto = "fat"

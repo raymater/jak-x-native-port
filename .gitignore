@@ -1,0 +1,13 @@
+/target
+/installers
+/install_jakx_linux
+# never the game, nor what belongs to others
+*.iso
+*.ISO
+*.bin.part
+*.exe
+*.EXE
+*.jak
+*.zip
+# its own data, needed to build
+!/src/video/font.bin

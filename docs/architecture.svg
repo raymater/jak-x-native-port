@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="How the port works"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8591b3"/></marker></defs><rect width="1280" height="640" rx="18" fill="#0b1020"/>
+<rect x="30" y="30" width="250" height="120" rx="12" fill="#141b33" stroke="#f5b942" stroke-opacity=".7"/><text x="48" y="61" font-size="18" font-weight="700" fill="#f5b942">Your own disc</text>
+<text x="48" y="87" font-size="15" fill="#d5dbef">Read only, never modified.</text>
+<text x="48" y="108" font-size="15" fill="#d5dbef">Nothing of it is in this</text>
+<text x="48" y="129" font-size="15" fill="#d5dbef">repository.</text>
+<rect x="330" y="30" width="420" height="120" rx="12" fill="#141b33" stroke="#58a6ff" stroke-opacity=".7"/><text x="348" y="61" font-size="18" font-weight="700" fill="#58a6ff">Recompiler (src/jit, src/ee, src/iop)</text>
+<text x="348" y="87" font-size="15" fill="#d5dbef">The game's own PS2 code, turned into</text>
+<text x="348" y="108" font-size="15" fill="#d5dbef">x86-64 (or 32-bit x86) as it runs.</text>
+<text x="348" y="129" font-size="15" fill="#d5dbef">Physics and rules are untouched.</text>
+<rect x="800" y="30" width="450" height="120" rx="12" fill="#141b33" stroke="#b48cff" stroke-opacity=".7"/><text x="818" y="61" font-size="18" font-weight="700" fill="#b48cff">Graphics commands (src/gs)</text>
+<text x="818" y="87" font-size="15" fill="#d5dbef">Decoded on their own thread, redrawn at up to</text>
+<text x="818" y="108" font-size="15" fill="#d5dbef">4K with full precision instead of the</text>
+<text x="818" y="129" font-size="15" fill="#d5dbef">console's 8-bit, 448-line picture.</text>
+<rect x="30" y="210" width="390" height="170" rx="12" fill="#141b33" stroke="#4cd07d" stroke-opacity=".7"/><text x="48" y="241" font-size="18" font-weight="700" fill="#4cd07d">Sound (src/audio)</text>
+<text x="48" y="267" font-size="15" fill="#d5dbef">Stereo PCM, or Dolby Digital 5.1</text>
+<text x="48" y="288" font-size="15" fill="#d5dbef">made from the game's own surround.</text>
+<text x="48" y="309" font-size="15" fill="#d5dbef">Sound effects also in the DualSense</text>
+<text x="48" y="330" font-size="15" fill="#d5dbef">and DualShock 4 speaker.</text>
+<rect x="450" y="210" width="390" height="170" rx="12" fill="#141b33" stroke="#ff8f6b" stroke-opacity=".7"/><text x="468" y="241" font-size="18" font-weight="700" fill="#ff8f6b">Textures (src/video/finer.rs)</text>
+<text x="468" y="267" font-size="15" fill="#d5dbef">Enlarged 2 or 4 times on the graphics card</text>
+<text x="468" y="288" font-size="15" fill="#d5dbef">by a small neural network that learnt</text>
+<text x="468" y="309" font-size="15" fill="#d5dbef">from this game only. Colours are brought</text>
+<text x="468" y="330" font-size="15" fill="#d5dbef">back to the exact original ones.</text>
+<rect x="870" y="210" width="380" height="170" rx="12" fill="#141b33" stroke="#58a6ff" stroke-opacity=".7"/><text x="888" y="241" font-size="18" font-weight="700" fill="#58a6ff">In-between pictures (between.rs)</text>
+<text x="888" y="267" font-size="15" fill="#d5dbef">60 game pictures per second become 120:</text>
+<text x="888" y="288" font-size="15" fill="#d5dbef">every triangle is matched and redrawn</text>
+<text x="888" y="309" font-size="15" fill="#d5dbef">half-way. No blending, no ghosting, and</text>
+<text x="888" y="330" font-size="15" fill="#d5dbef">the game itself does not know.</text>
+<rect x="30" y="440" width="810" height="170" rx="12" fill="#141b33" stroke="#b48cff" stroke-opacity=".7"/><text x="48" y="471" font-size="18" font-weight="700" fill="#b48cff">Finishing</text>
+<text x="48" y="497" font-size="15" fill="#d5dbef">MSAA up to 8x, 16x anisotropic filtering, soft car shadows, sub-pixel vertices</text>
+<text x="48" y="518" font-size="15" fill="#d5dbef">DLSS / DLAA, XeSS, MetalFX or FSR 1, then FXAA and CAS</text>
+<text x="48" y="539" font-size="15" fill="#d5dbef">HDR10 highlights, variable refresh rate, pictures never torn</text>
+<text x="48" y="560" font-size="15" fill="#d5dbef">Fonts and mini-map redrawn from their outlines at the size of the screen</text>
+<rect x="870" y="440" width="380" height="170" rx="12" fill="#141b33" stroke="#f5b942" stroke-opacity=".7"/><text x="888" y="471" font-size="18" font-weight="700" fill="#f5b942">Screen</text>
+<text x="888" y="497" font-size="15" fill="#d5dbef">Vulkan 1.3: Linux, Windows 10 and 11</text>
+<text x="888" y="518" font-size="15" fill="#d5dbef">Metal 3: macOS</text>
+<text x="888" y="539" font-size="15" fill="#d5dbef">Direct3D 9: Windows 2000 to 7</text>
+<text x="888" y="560" font-size="15" fill="#d5dbef">No third-party Rust crate</text>
+<path d="M280 90H326" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M750 90H796" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M540 150V180H225V206" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M980 150V180H645V206" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1060 150V206" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M645 380V436" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1060 380V410H700V436" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+<path d="M840 525H866" fill="none" stroke="#8591b3" stroke-width="2" marker-end="url(#a)"/>
+</svg>

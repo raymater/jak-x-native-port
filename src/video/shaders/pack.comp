@@ -1,0 +1,26 @@
+// Packs a texture into blocks of 4x4 points of 16 bytes each (BC7), four times smaller: the portable mode's. The format allows eight ways of packing a block; two are
+// enough here: one line of sixteen colours where all is as opaque (mode 6), and four colours with their own four degrees of opacity elsewhere (mode 5). How
+// opaque a point is decides whether the game draws it: the two ends of a block are always exact.
+#version 460
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 1) buffer Work { uint work[]; };
+layout(push_constant) uniform Job { uint source, target, w, h; } j;
+uint word[4]; uint at;
+void put(uint v, uint n) { uint i = at >> 5, s = at & 31u; word[i] |= v << s; if (s + n > 32u) word[i + 1u] |= v >> (32u - s); at += n; }
+void main() {
+    uvec2 b = gl_GlobalInvocationID.xy, size = uvec2((j.w + 3u) / 4u, (j.h + 3u) / 4u); if (b.x >= size.x || b.y >= size.y) return;
+    vec4 t[16]; vec3 mean = vec3(0); float lo = 255, hi = 0; for (int i = 0; i < 16; i++) { uvec2 q = min(b * 4u + uvec2(i & 3, i >> 2), uvec2(j.w, j.h) - 1u); t[i] = round(unpackUnorm4x8(work[j.source + q.y * j.w + q.x]) * 255); mean += t[i].rgb; lo = min(lo, t[i].a); hi = max(hi, t[i].a); } mean /= 16;
+    // The line that follows the colours best, then the two ends of it.
+    mat3 m = mat3(0); vec3 dir = vec3(.57735); for (int i = 0; i < 16; i++) { vec3 d = t[i].rgb - mean; m += outerProduct(d, d); } vec3 start = vec3(m[0][0], m[1][1], m[2][2]); dir = start.x >= start.y && start.x >= start.z ? m[0] : start.y >= start.z ? m[1] : m[2]; bool plain = dot(dir, dir) < 1e-3; if (plain) dir = vec3(.57735);
+    for (int k = 0; k < 4 && !plain; k++) dir = normalize(m * normalize(dir)); float a = 1e9, z = -1e9; for (int i = 0; i < 16; i++) { float d = dot(t[i].rgb - mean, dir); a = min(a, d); z = max(z, d); } vec3 e0 = clamp(mean + dir * a, 0, 255), e1 = clamp(mean + dir * z, 0, 255);
+    bool even = lo == hi; float steps = even ? 15 : 3; uint p = even ? uint(lo) & 1u : 0u;
+    // Better ends, once it is known which point takes which colour (least squares).
+    if (!plain) { vec3 d = e1 - e0; float n = dot(d, d); if (n > 4) { float aa = 0, ab = 0, bb = 0; vec3 x = vec3(0), y = vec3(0); for (int i = 0; i < 16; i++) { float k = round(clamp(dot(t[i].rgb - e0, d) / n, 0, 1) * steps) / steps, l = 1 - k; aa += l * l; ab += l * k; bb += k * k; x += t[i].rgb * l; y += t[i].rgb * k; } float s = aa * bb - ab * ab; if (s > 1e-3) { e0 = clamp((x * bb - y * ab) / s, 0, 255); e1 = clamp((y * aa - x * ab) / s, 0, 255); } } }
+    uvec3 c0, c1; vec3 r0, r1; if (even) { c0 = uvec3(clamp(round((e0 - p) / 2), 0, 127)); c1 = uvec3(clamp(round((e1 - p) / 2), 0, 127)); r0 = vec3(c0 * 2u + p); r1 = vec3(c1 * 2u + p); } else { c0 = uvec3(round(e0 / 255 * 127)); c1 = uvec3(round(e1 / 255 * 127)); r0 = vec3(c0 << 1u | c0 >> 6u); r1 = vec3(c1 << 1u | c1 >> 6u); }
+    vec3 d = r1 - r0; float n = max(dot(d, d), 1e-3); uint colour[16], clear[16]; for (int i = 0; i < 16; i++) { colour[i] = uint(round(clamp(dot(t[i].rgb - r0, d) / n, 0, 1) * steps)); clear[i] = even ? 0u : uint(round((t[i].a - lo) / (hi - lo) * 3)); }
+    uint top = uint(steps); if (colour[0] > top / 2u) { uvec3 c = c0; c0 = c1; c1 = c; for (int i = 0; i < 16; i++) colour[i] = top - colour[i]; } uint a0 = uint(lo), a1 = uint(hi); if (clear[0] > 1u) { a0 = a1; a1 = uint(lo); for (int i = 0; i < 16; i++) clear[i] = 3u - clear[i]; } // the first point says less: it is always on the near side
+    word = uint[](0u, 0u, 0u, 0u); at = 0u;
+    if (even) { put(64u, 7u); for (int k = 0; k < 3; k++) { put(c0[k], 7u); put(c1[k], 7u); } put(a0 >> 1u, 7u); put(a0 >> 1u, 7u); put(p, 1u); put(p, 1u); for (int i = 0; i < 16; i++) put(colour[i], i == 0 ? 3u : 4u); }
+    else { put(32u, 6u); put(0u, 2u); for (int k = 0; k < 3; k++) { put(c0[k], 7u); put(c1[k], 7u); } put(a0, 8u); put(a1, 8u); for (int i = 0; i < 16; i++) put(colour[i], i == 0 ? 1u : 2u); for (int i = 0; i < 16; i++) put(clear[i], i == 0 ? 1u : 2u); }
+    uint to = j.target + (b.y * size.x + b.x) * 4u; for (int i = 0; i < 4; i++) work[to + i] = word[i];
+}

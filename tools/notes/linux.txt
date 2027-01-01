@@ -1,0 +1,32 @@
+JAK X: COMBAT RACING, installer for Linux
+=========================================
+The game is not in this file. It is read from your original PlayStation 2 DVD, European version (SCES-53286).
+Without a drive, you can choose the disc image (ISO) you made of your own DVD, for your private use and where the law allows it.
+Downloading or sharing copies of the game is piracy. This installer contains none and does not say where to find one.
+
+1. Copy "install_jakx_linux" to the PC, then allow it to run: right-click, Properties, Permissions,
+   "Is executable". In a terminal: chmod +x install_jakx_linux
+2. Double-click it. It starts in English; the first page offers seven languages.
+3. Insert the DVD. The copy begins while you answer the other questions, in a temporary folder
+   (4.7 GB); untick "Start copying the game right away" to have it done at the last step instead.
+If the disc is taken out during the copy, the installer asks for it and goes on by itself once it is back.
+The whole installer can be used with a gamepad: D-pad or stick to move, A to choose, B to go back.
+
+Minimum (estimated, for 60 frames per second in 720p with the graphics options at their lowest)
+  System      64-bit Linux from 2022 or later (Ubuntu 22.04, Debian 12, Fedora 36, SteamOS 3...)
+  Processor   4 cores with AVX2: Intel Core i5-7600, AMD Ryzen 5 2600 or equivalent
+  Memory      8 GB
+  Graphics    Vulkan 1.3: GeForce GTX 1060, Radeon RX 570 or equivalent, with an up-to-date driver
+  Drive       5 GB, or 11 to 14 GB with the high-definition movies; a DVD drive, or your own disc image
+The installer tries the PC and says whether it is suitable.
+DualShock 4 and DualSense: during a race, the sound effects also come out of the gamepad's own speaker. Volume, or off: Options, Controls.
+DualSense: with a USB cable only. DualShock 4: USB or Bluetooth, never yet tried on a real one.
+The high-definition movies are made with ffmpeg 9.1, which is inside the installer: nothing to download. It is deleted once they are ready.
+ffmpeg is free software under the GNU GPL, version 3 (its LICENSE.txt is put beside it). It is an unmodified build, n9.1-70-g8012bd6348,
+from https://github.com/FFmpeg-Builds/FFmpeg-Builds; its source code is at https://github.com/FFmpeg/FFmpeg (commit 8012bd6348).
+
+Notice
+This is an unofficial port, neither approved nor supported by Sony or Naughty Dog. "PlayStation", "PS2" and
+"Jak X" are trademarks of Sony Interactive Entertainment Inc. The game was originally published by Sony Computer
+Entertainment Europe (now Sony Interactive Entertainment Europe) and developed by Naughty Dog.
+This port of Jak X was made with the help of artificial intelligence.

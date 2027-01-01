@@ -1,0 +1,4 @@
+#!/bin/bash
+# Links the 64-bit Windows program: Zig stands in for the linker. Called by cargo (see tools/cross-build.sh).
+a=(); for x in "$@"; do case "$x" in -lsynchronization) a+=("$CROSS/libsynchronization.a");; -lunwind|-l:libunwind.a|-lgcc_eh|-lgcc_s|-lgcc|-l:libpthread.a|-lmsvcrt|-Wl,--disable-auto-image-base|-Wl,--enable-auto-image-base|-lwindows.*) ;; *) a+=("$x");; esac; done
+exec "$ZIG" cc -target x86_64-windows-gnu -L"$CROSS" "${a[@]}" -lunwind

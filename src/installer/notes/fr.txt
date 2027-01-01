@@ -1,0 +1,17 @@
+Jak X: Combat Racing, portage natif pour Linux
+
+Jouer         : « Jak X » dans le menu des applications, ou jouer.sh dans ce dossier
+Réglages      : dans le jeu, menu Options ; ou ~/.config/ps2rt/jakx.conf
+Langue        : « langue = francais » dans ces réglages (ou anglais, allemand, espagnol, italien, russe, portugais) ;
+                dans le jeu, Options puis Options de jeu ; chaque sauvegarde garde la sienne
+Sauvegardes   : ~/.local/share/ps2rt/card1
+Films HD      : ~/.local/share/ps2rt/films
+Désinstaller  : desinstaller.sh ; il demande s'il faut conserver votre sauvegarde (Memory Card)
+
+JAKX.iso est la copie de votre propre disque. Elle est réservée à votre usage : ne la distribuez pas.
+Le logo « PlayStation 2 » s'affiche avant le jeu ; n'importe quelle touche le passe. « logo_console = non » dans les réglages le retire.
+
+NVIDIA DLSS
+Si le dossier dlss existe, il contient une bibliothèque de NVIDIA, téléchargée chez NVIDIA à votre demande et soumise à sa licence :
+https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt
+Elle n'est pas redistribuable seule. La désinstallation l'efface.

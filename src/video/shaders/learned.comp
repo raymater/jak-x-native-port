@@ -1,0 +1,67 @@
+// Draws the colours of a texture afresh, with a small network that has learnt how the game's own textures look when they have four times as
+// many points across: it was shown thousands of pieces of them made smaller and worn as the console's palettes leave them, and had to find the
+// piece again. What it says is then brought back to the original's own shades. How opaque each point is comes from finer.comp.
+#version 460
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 1) buffer Work { uint work[]; };
+layout(push_constant) uniform Job {
+    uint stage, times;            // how many times larger, 2 or 4: the network always gives four
+    uint w, h, over_x, over_y;    // size of the original; whether it goes on from one side to the other
+    uint fill;                    // points that do not show take the colour of those around
+    uint source, weights;         // the original; what was learnt
+    uint seen, kept, made;        // the original as the network sees it; what is known of each point; what a step finds
+    uint large, wrong, target;    // what it says; how far it is from the original; the result
+} j;
+const float GAIN = 2.0, RIM = .1;
+const int C = 8; // groups of four numbers for each point
+int side(int v, uint n, uint over) { return over != 0u ? int(uint(v + int(n) * 4) % n) : clamp(v, 0, int(n) - 1); }
+uint small(ivec2 t) { return uint(side(t.y, j.h, j.over_y)) * j.w + uint(side(t.x, j.w, j.over_x)); }
+vec4 four(uint i) { return vec4(unpackHalf2x16(work[i]), unpackHalf2x16(work[i + 1u])); }
+void put(uint i, vec4 v) { work[i] = packHalf2x16(v.xy); work[i + 1u] = packHalf2x16(v.zw); }
+vec4 leak(vec4 v) { return max(v, v * .1); }
+void look(ivec2 p) {
+    vec4 c = unpackUnorm4x8(work[j.source + small(p)]);
+    if (j.fill != 0u && c.a < .02) { vec4 s = vec4(0); for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) { vec4 o = unpackUnorm4x8(work[j.source + small(p + ivec2(x, y))]); if (o.a >= .02) { float d = float(x * x + y * y); s += vec4(o.rgb, 1) / (d * d); } } if (s.a > 0.) c.rgb = s.rgb / s.a; }
+    put(j.seen + small(p) * 2u, vec4(c.rgb - .5, 0));
+}
+// What comes in is read once, and goes at once into everything that comes out: kept in a list of its own it would leave the registers.
+#define TAKE(s, g) s += mat4(four(m + uint(g) * 8u), four(m + uint(g) * 8u + 2u), four(m + uint(g) * 8u + 4u), four(m + uint(g) * 8u + 6u)) * v;
+#define ALL(F) F(s0, 0) F(s1, 1) F(s2, 2) F(s3, 3) F(s4, 4) F(s5, 5) F(s6, 6) F(s7, 7)
+void through(ivec2 p, uint from, uint to, int groups, uint apart, bool more) {
+    vec4 s0 = vec4(0), s1 = s0, s2 = s0, s3 = s0, s4 = s0, s5 = s0, s6 = s0, s7 = s0; uint m = j.weights;
+    for (int k = 0; k < 9; k++) { uint i = from + small(p + ivec2(k % 3, k / 3) - 1) * apart; for (int g = 0; g < groups; g++) { vec4 v = four(i); i += 2u; ALL(TAKE) m += 64u; } }
+    uint o = to + small(p) * 16u;
+#define GIVE(s, g) s += four(m + uint(g) * 2u); put(o + uint(g) * 2u, more ? four(o + uint(g) * 2u) + s : leak(s));
+    ALL(GIVE)
+}
+vec3 seen(ivec2 t) { return four(j.seen + small(t) * 2u).rgb; }
+void last(ivec2 p) {
+    vec4 s0 = vec4(0), s1 = s0, s2 = s0, s3 = s0, s4 = s0, s5 = s0, s6 = s0, s7 = s0, s8 = s0, s9 = s0, s10 = s0, s11 = s0; uint m = j.weights;
+    for (int k = 0; k < 9; k++) { uint i = j.kept + small(p + ivec2(k % 3, k / 3) - 1) * 16u; for (int g = 0; g < C; g++) { vec4 v = four(i); i += 2u; ALL(TAKE) TAKE(s8, 8) TAKE(s9, 9) TAKE(s10, 10) TAKE(s11, 11) m += 96u; } }
+    float v[48];
+#define LAY(s, g) s += four(m + uint(g) * 2u); v[g * 4] = s.x; v[g * 4 + 1] = s.y; v[g * 4 + 2] = s.z; v[g * 4 + 3] = s.w;
+    ALL(LAY) LAY(s8, 8) LAY(s9, 9) LAY(s10, 10) LAY(s11, 11)
+    for (int i = 0; i < 16; i++) {
+        ivec2 at = ivec2(i % 4, i / 4); vec2 q = (vec2(at) + .5) / 4. - .5, n = floor(q), f = q - n; ivec2 t = p + ivec2(n); vec3 b = mix(mix(seen(t), seen(t + ivec2(1, 0)), f.x), mix(seen(t + ivec2(0, 1)), seen(t + ivec2(1, 1)), f.x), f.y);
+        put(j.large + ((uint(p.y) * 4u + uint(at.y)) * j.w * 4u + uint(p.x) * 4u + uint(at.x)) * 2u, vec4(b + vec3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]), 0));
+    }
+}
+vec3 large(ivec2 t) { return four(j.large + (uint(side(t.y, j.h * 4u, j.over_y)) * j.w * 4u + uint(side(t.x, j.w * 4u, j.over_x))) * 2u).rgb; }
+// What is finer than a point of the original, a little stronger: that much was lost for good when the game's makers reduced their pictures. Never
+// beyond the shades around by more than a small part of what lies between them, so that no line gets a rim.
+vec3 clear(ivec2 t) {
+    vec3 c = large(t), soft = vec3(0), lo = c, hi = c; const float k[5] = float[](1., 4., 6., 4., 1.);
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec3 o = large(t + ivec2(x, y)); soft += o * k[x + 2] * k[y + 2]; if (abs(x) + abs(y) < 3) { lo = min(lo, o); hi = max(hi, o); } }
+    vec3 room = (hi - lo) * RIM; return clamp(c + (c - soft / 256.) * GAIN, lo - room, hi + room);
+}
+void compare(ivec2 p) { vec3 s = vec3(0); for (int i = 0; i < 16; i++) s += clamp(large(p * 4 + ivec2(i % 4, i / 4)), -.5, .5); put(j.wrong + small(p) * 2u, vec4(seen(p) - s / 16., 0)); }
+vec3 lack(ivec2 p) { vec3 s = vec3(0); for (int i = 0; i < 9; i++) { ivec2 d = ivec2(i % 3, i / 3) - 1; s += four(j.wrong + small(p + d) * 2u).rgb * float((2 - abs(d.x)) * (2 - abs(d.y))); } return s / 16.; } // of the shades only: the scatter of the palette stays away
+void finish(ivec2 p) {
+    int n = 4 / int(j.times); vec3 s = vec3(0); for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) s += clear(p * n + ivec2(x, y)); s /= float(n * n);
+    vec2 q = (vec2(p) + .5) / float(j.times) - .5, o = floor(q), f = q - o; ivec2 t = ivec2(o); s += mix(mix(lack(t), lack(t + ivec2(1, 0)), f.x), mix(lack(t + ivec2(0, 1)), lack(t + ivec2(1, 1)), f.x), f.y);
+    uint i = j.target + uint(p.y) * j.w * j.times + uint(p.x); work[i] = packUnorm4x8(vec4(clamp(s + .5, 0., 1.), unpackUnorm4x8(work[i]).a));
+}
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy); uint n = j.stage == 6u ? j.times : 1u; if (uint(p.x) >= j.w * n || uint(p.y) >= j.h * n) return;
+    if (j.stage == 0u) look(p); else if (j.stage == 1u) through(p, j.seen, j.kept, 1, 2u, false); else if (j.stage == 2u) through(p, j.kept, j.made, C, 16u, false); else if (j.stage == 3u) through(p, j.made, j.kept, C, 16u, true); else if (j.stage == 4u) last(p); else if (j.stage == 5u) compare(p); else finish(p);
+}

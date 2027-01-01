@@ -1,0 +1,33 @@
+JAK X: COMBAT RACING, installer for old or modest PCs (32-bit, DirectX 9.0c)
+============================================================================
+On Windows 10 or 11 with a recent PC, take "install_jakx_win_vulkan.exe" instead: the game is much finer there.
+The game is not in this file. It is read from your original PlayStation 2 DVD, European version (SCES-53286).
+Without a drive, you can choose the disc image (ISO) you made of your own DVD, for your private use and where the law allows it.
+Downloading or sharing copies of the game is piracy. This installer contains none and does not say where to find one.
+
+1. Double-click "install_jakx_win_dx9.exe". The file is not signed: Windows may ask you to confirm.
+2. It starts in English; the first page offers seven languages.
+3. Insert the DVD. The copy begins while you answer the other questions, in a temporary folder
+   (4.7 GB); untick "Start copying the game right away" to have it done at the last step instead.
+If the disc is taken out during the copy, the installer asks for it and goes on by itself once it is back.
+The whole installer can be used with a gamepad: D-pad or stick to move, A to choose, B to go back.
+To uninstall: Control Panel, Add or Remove Programs, "Jak X: Combat Racing".
+
+This version was tried under Wine, never yet on a real Windows.
+
+Original pictures and movies, 640x480 to 1920x1080
+  System      Windows 2000 with Service Pack 4, XP, Vista, 7 or later, 32-bit or 64-bit
+  Processor   with SSE3. The game emulates a console: a Pentium 4 or a Core 2 will most likely run it slowly
+  Memory      1 GB
+  Graphics    made for DirectX 9 (pixel shaders 2.0)
+  Drive       5 GB, formatted as NTFS; a DVD drive, or your own disc image
+DirectX 9.0c is in the installer. If it is missing, the installer offers to run Microsoft's own setup, where you read and accept
+Microsoft's terms; then restart the PC and start the installer again. It belongs to Microsoft and is unchanged.
+Windows 2000 Service Pack 4 is not in the installer: install it yourself first, or put Microsoft's file (W2KSP4_EN.EXE, W2KSP4_FR.EXE...)
+in a folder named "Microsoft" beside the installer, which will then offer to run it.
+
+Notice
+This is an unofficial port, neither approved nor supported by Sony or Naughty Dog. "PlayStation", "PS2" and
+"Jak X" are trademarks of Sony Interactive Entertainment Inc. The game was originally published by Sony Computer
+Entertainment Europe (now Sony Interactive Entertainment Europe) and developed by Naughty Dog.
+This port of Jak X was made with the help of artificial intelligence.

@@ -1,0 +1,5 @@
+[build]
+rustflags = ["-C", "target-cpu=x86-64-v3"]
+# Rosetta 2, by which Apple's processors run the Mac program, does not promise more than this.
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "target-cpu=x86-64-v2"]

@@ -1,0 +1,27 @@
+// Turns a texture as the console stores it (pages of shuffled blocks, indices, 16 or 24 bits) into plain colours.
+#version 460
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 0) readonly buffer Raw { uint raw[]; };   // the pages it lies in, then its palette
+layout(std430, binding = 1) buffer Work { uint work[]; };          // the places of the pixels in a page, for each format, then the results
+layout(push_constant) uniform Job {
+    uint source, first, target, map;  // where the pages are and the first block copied; where to write; the places of this format
+    uint unit, page_w, page_h;        // log2 of the pixels in a block, and of the size of a page
+    uint bp, pitch;                   // first block and pages in a row
+    uint x, y, w, h;
+    uint kind, down, keep, palette;   // 0: colours as they are, 1: through the palette, 2: 16 bits, 3: 24 bits
+    uint texa;                        // alpha for the formats that lack it: low, whether black is transparent, high
+} j;
+void main() {
+    uvec2 p = gl_GlobalInvocationID.xy; if (p.x >= j.w || p.y >= j.h) return;
+    uvec2 at = uvec2((j.x + p.x) & 2047u, j.y + p.y); uint page = (at.y >> j.page_h) * j.pitch + (at.x >> j.page_w);
+    uint place = work[j.map + ((at.y & ((1u << j.page_h) - 1u)) << j.page_w) + (at.x & ((1u << j.page_w) - 1u))];
+    uint a = (((j.bp + page * 32u - j.first) << j.unit) + place) & ((16384u << j.unit) - 1u);
+    uint k = j.unit - 6u; uint v = raw[j.source + (a >> k)] >> ((a & ((1u << k) - 1u)) * (32u >> k)); v = v >> j.down & j.keep;
+    if (j.kind == 1u) v = raw[j.palette + v];
+    else if (j.kind == 2u) {
+        uint alpha = (v & 0x8000u) != 0u ? j.texa >> 16 & 255u : (j.texa & 0x8000u) != 0u && v == 0u ? 0u : j.texa & 255u;
+        v = (v & 31u) << 3 | (v & 0x3e0u) << 6 | (v & 0x7c00u) << 9 | alpha << 24;
+    }
+    else if (j.kind == 3u) v |= ((j.texa & 0x8000u) != 0u && v == 0u ? 0u : j.texa & 255u) << 24;
+    work[j.target + p.y * j.w + p.x] = v;
+}

@@ -1,0 +1,31 @@
+# Jak X : réglages du portage, configuration minimale (Direct3D 9). Les lignes commençant par # sont des explications.
+# Un changement fait ici est pris en compte au lancement suivant. Tout se règle aussi dans le jeu : menu Options, puis Affichage ou Commandes.
+
+# ---- Image
+# Taille de l'image. En 4:3 : 640x480, 800x600, 1024x768 ou 1280x960. En 16:10 : 1280x800, 1440x900 ou 1680x1050. En 16:9 : 1280x720, 1600x900 ou 1920x1080. Plus elle est petite, plus le jeu est léger
+resolution = 1024x768
+# Plein écran au lancement (F11 pendant le jeu) : oui ou non
+plein_ecran = oui
+# Synchronisation verticale (V-Sync) : oui (jamais d'image coupée) ou non
+synchro_verticale = oui
+# Nombre d'images par seconde affiché dans un coin : oui ou non
+images_par_seconde = non
+
+# ---- Langue
+# Langue du jeu au démarrage : francais, anglais, allemand, espagnol ou italien (textes et voix), russe ou portugais (textes ; voix anglaises),
+# ou auto (celle du système). Une sauvegarde garde la sienne : elle se change dans le jeu
+langue = auto
+
+# ---- Jeu en ligne
+# Demander à la box de laisser entrer les autres joueurs (port UDP 53286) tant que le jeu en ligne est ouvert : oui ou non
+ouvrir_port = oui
+
+# ---- Son et commandes
+# Volume : 0 à 100
+volume = 100
+vibration = oui
+# Qui joue avec quoi. auto : clavier et manette 1 pour le joueur 1, manette 2 pour le joueur 2.
+# clavier-manette, manette-clavier : joueur 1 puis joueur 2, avec une seule manette. clavier-clavier : tous les deux au même clavier.
+joueurs = auto
+# Touches choisies dans Options > Commandes : elles s'ajoutent ici, par exemple « touche_cross = K » ou « manette_cross = square »,
+# et pour le joueur 2 « j2_touche_cross = Pavé 0 » ou « j2_manette_cross = square »

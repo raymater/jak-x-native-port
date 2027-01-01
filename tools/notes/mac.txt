@@ -1,0 +1,35 @@
+JAK X: COMBAT RACING, installer for macOS (Intel and Apple Silicon)
+===================================================================
+TRIAL VERSION: it has never been started on a real Mac yet. If it fails, write down the message shown.
+The game is not in this file. It is read from your original PlayStation 2 DVD, European version (SCES-53286).
+Without a drive, you can choose the disc image (ISO) you made of your own DVD, for your private use and where the law allows it.
+Downloading or sharing copies of the game is piracy. This installer contains none and does not say where to find one.
+
+1. Double-click "install_jakx_mac.zip", then the "Installer Jak X" application that comes out of it.
+2. The application is not signed: macOS blocks it the first time. Open System Settings, Privacy & Security,
+   and at the very bottom choose "Open Anyway".
+3. On a Mac with an Apple processor, macOS may offer to install Rosetta: accept, the game needs it.
+4. The installer starts in English; the first page offers seven languages.
+5. Insert the DVD (a USB drive will do). macOS may ask for access to the disc, or for your password.
+   The copy begins while you answer the other questions, in a temporary folder (4.7 GB); untick
+   "Start copying the game right away" to have it done at the last step instead.
+If the disc is taken out during the copy, the installer asks for it and goes on by itself once it is back.
+The whole installer can be used with a gamepad: D-pad or stick to move, A to choose, B to go back.
+The game goes to the Applications folder of your account. "Jak X Uninstall" removes it.
+
+Minimum (estimated, never measured)
+  Mac with an Apple processor (M1 or later), macOS 15 to 27. macOS 28 is not expected to run this kind of program.
+  Intel Mac with 4 cores, macOS 13 or later, graphics processor that supports Metal 3
+  8 GB of memory, 12 GB of room with the high-definition movies (5 GB without), a DVD drive, or your own disc image
+
+High-definition movies
+The movies of the game are made again in high definition, by the graphics processor of the Mac, in H.265 (H.264 if the Mac
+does not write H.265). They are made with ffmpeg 9.1, which is inside the installer: nothing to download. It is deleted once they are ready.
+ffmpeg is free software under the GNU GPL, version 3 (its LICENSE.txt is put beside it). It is an unmodified build for macOS
+from https://evermeet.cx/ffmpeg/ (listed by ffmpeg.org); its source code is at https://github.com/FFmpeg/FFmpeg (version n9.1).
+
+Notice
+This is an unofficial port, neither approved nor supported by Sony or Naughty Dog. "PlayStation", "PS2" and
+"Jak X" are trademarks of Sony Interactive Entertainment Inc. The game was originally published by Sony Computer
+Entertainment Europe (now Sony Interactive Entertainment Europe) and developed by Naughty Dog.
+This port of Jak X was made with the help of artificial intelligence.

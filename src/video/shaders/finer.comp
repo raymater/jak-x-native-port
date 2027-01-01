@@ -1,0 +1,73 @@
+// Draws a texture afresh with two or four times as many points across, from nothing but the original: its lines are followed instead of
+// blurred, its smooth shades stay smooth, and reduced to its first size it is the original again. In stages, one after the other for all.
+#version 460
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 1) buffer Work { uint work[]; };
+layout(push_constant) uniform Job {
+    uint stage, times;            // how many times larger
+    uint w, h, over_x, over_y;    // size of the original; whether it goes on from one side to the other
+    uint source, lines, wrong;    // the original; which way its lines go; what the larger one lacks
+    uint a, b, slope, target;     // two larger ones, of fine shades; how steep; the result
+} j;
+int side(int v, uint n, uint over) { return over != 0u ? int(uint(v + int(n) * 4) % n) : clamp(v, 0, int(n) - 1); }
+uint small(ivec2 t) { return uint(side(t.y, j.h, j.over_y)) * j.w + uint(side(t.x, j.w, j.over_x)); }
+uint large(ivec2 t) { return uint(side(t.y, j.h * j.times, j.over_y)) * j.w * j.times + uint(side(t.x, j.w * j.times, j.over_x)); }
+vec4 original(ivec2 t) { return unpackUnorm4x8(work[j.source + small(t)]); }
+vec4 fine(uint from, ivec2 t) { uint i = from + large(t) * 2u; return vec4(unpackUnorm2x16(work[i]), unpackUnorm2x16(work[i + 1u])); }
+float bright(vec4 c) { return (c.g + .5 * (c.r + c.b)) * .5 * (c.a * .5 + .5) + c.a * .5; }
+float steep(ivec2 t) { return uintBitsToFloat(work[j.slope + large(t)]); }
+vec3 way(ivec2 t) { uint i = j.lines + small(t) * 3u; return vec3(uintBitsToFloat(work[i]), uintBitsToFloat(work[i + 1u]), uintBitsToFloat(work[i + 2u])); }
+vec4 lack(ivec2 t) { uint i = j.wrong + small(t) * 4u; return vec4(uintBitsToFloat(work[i]), uintBitsToFloat(work[i + 1u]), uintBitsToFloat(work[i + 2u]), uintBitsToFloat(work[i + 3u])); }
+void keep(uint to, ivec2 p, vec4 c) { uint i = to + large(p) * 2u; work[i] = packUnorm2x16(c.xy); work[i + 1u] = packUnorm2x16(c.zw); }
+vec4 cubic(vec2 q) {
+    vec2 n = floor(q), f = q - n, a = f * f, b = a * f; ivec2 t = ivec2(n) - 1; vec2 k[4];
+    k[0] = -.5 * b + a - .5 * f; k[1] = 1.5 * b - 2.5 * a + 1.; k[2] = -1.5 * b + 2. * a + .5 * f; k[3] = .5 * b - .5 * a;
+    vec4 s = vec4(0), lo = vec4(9), hi = vec4(-9);
+    for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) { vec4 c = original(t + ivec2(x, y)); s += c * (k[x].x * k[y].y); if ((x == 1 || x == 2) && (y == 1 || y == 2)) { lo = min(lo, c); hi = max(hi, c); } }
+    vec4 more = (hi - lo) * .15; return clamp(clamp(s, lo - more, hi + more), 0., 1.);
+}
+float lit(ivec2 t) { return bright(original(t)); }
+void lines(ivec2 p) { // the slopes around, gathered
+    float g[25]; vec3 s = vec3(0); for (int i = 0; i < 25; i++) g[i] = lit(p + ivec2(i % 5, i / 5) - 2);
+    for (int i = 0; i < 9; i++) {
+        int x = i % 3, y = i / 3, c = (y + 1) * 5 + x + 1; vec2 d = vec2(g[c - 4] + 2. * g[c + 1] + g[c + 6] - g[c - 6] - 2. * g[c - 1] - g[c + 4], g[c + 4] + 2. * g[c + 5] + g[c + 6] - g[c - 6] - 2. * g[c - 5] - g[c - 4]) / 8.;
+        s += vec3(d.x * d.x, d.x * d.y, d.y * d.y) * ((x == 1 ? 1. : .6) * (y == 1 ? 1. : .6));
+    }
+    uint o = j.lines + small(p) * 3u; work[o] = floatBitsToUint(s.x); work[o + 1u] = floatBitsToUint(s.y); work[o + 2u] = floatBitsToUint(s.z);
+}
+void enlarge(ivec2 p) { // along the line that goes through here, if there is one
+    vec2 q = (vec2(p) + .5) / float(j.times) - .5, n = floor(q), f = q - n; ivec2 t = ivec2(n); vec3 s = mix(mix(way(t), way(t + ivec2(1, 0)), f.x), mix(way(t + ivec2(0, 1)), way(t + ivec2(1, 1)), f.x), f.y);
+    float all = s.x + s.z, d = s.x - s.z, straight = all > 1e-7 ? sqrt(d * d + 4. * s.y * s.y) / all : 0., k = clamp((straight - .35) / .45, 0., 1.) * min(all * 300., 1.) * .6; vec4 c;
+    if (k <= 0.) c = cubic(q); else {
+        float turn = .5 * atan(2. * s.y, d); vec2 along = vec2(-sin(turn), cos(turn)) * k;
+        c = cubic(q) * .3 + (cubic(q + along) + cubic(q - along)) * .23 + (cubic(q + along * 2.) + cubic(q - along * 2.)) * .12;
+    }
+    keep(j.a, p, c);
+}
+void compare(ivec2 p) {
+    int n = int(j.times); vec4 s = vec4(0); for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) s += fine(j.a, p * n + ivec2(x, y)); s = original(p) - s / float(n * n);
+    uint o = j.wrong + small(p) * 4u; work[o] = floatBitsToUint(s.x); work[o + 1u] = floatBitsToUint(s.y); work[o + 2u] = floatBitsToUint(s.z); work[o + 3u] = floatBitsToUint(s.w);
+}
+void correct(ivec2 p) {
+    vec2 q = (vec2(p) + .5) / float(j.times) - .5, n = floor(q), f = q - n; ivec2 t = ivec2(n);
+    keep(j.a, p, clamp(fine(j.a, p) + mix(mix(lack(t), lack(t + ivec2(1, 0)), f.x), mix(lack(t + ivec2(0, 1)), lack(t + ivec2(1, 1)), f.x), f.y), 0., 1.));
+}
+void climb(uint from, ivec2 p) {
+    float g[9]; for (int i = 0; i < 9; i++) g[i] = bright(fine(from, p + ivec2(i % 3, i / 3) - 1));
+    work[j.slope + large(p)] = floatBitsToUint(length(vec2(g[2] + 2. * g[5] + g[8] - g[0] - 2. * g[3] - g[6], g[6] + 2. * g[7] + g[8] - g[0] - 2. * g[1] - g[2])) / 8. * float(j.times) / 4.);
+}
+vec4 tight(uint from, ivec2 p, float much) { // on a real edge, each point takes what lies a little further from it, on its own side
+    float g[9]; for (int i = 0; i < 9; i++) g[i] = steep(p + ivec2(i % 3, i / 3) - 1);
+    vec2 m = vec2(g[2] + 2. * g[5] + g[8] - g[0] - 2. * g[3] - g[6], g[6] + 2. * g[7] + g[8] - g[0] - 2. * g[1] - g[2]) / 8. * 4. / float(j.times); float l = length(m), e = smoothstep(.012, .042, g[4]);
+    if (l <= 1e-6 || e <= 0.) return fine(from, p); vec2 q = vec2(p) - m / l * (much * e * min(l * 60., 1.) * float(j.times) / 4.), n = floor(q), f = q - n; ivec2 t = ivec2(n);
+    return mix(mix(fine(from, t), fine(from, t + ivec2(1, 0)), f.x), mix(fine(from, t + ivec2(0, 1)), fine(from, t + ivec2(1, 1)), f.x), f.y);
+}
+void half_(ivec2 p) { // for a little further away
+    uint wide = j.w * j.times, i = j.target + uint(p.y) * 2u * wide + uint(p.x) * 2u; vec4 c = unpackUnorm4x8(work[i]) + unpackUnorm4x8(work[i + 1u]) + unpackUnorm4x8(work[i + wide]) + unpackUnorm4x8(work[i + wide + 1u]);
+    work[j.target + wide * j.h * j.times + uint(p.y) * (wide / 2u) + uint(p.x)] = packUnorm4x8(c / 4.);
+}
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy); uint n = j.stage == 0u || j.stage == 2u ? 1u : j.stage == 8u ? j.times / 2u : j.times; if (uint(p.x) >= j.w * n || uint(p.y) >= j.h * n) return;
+    if (j.stage == 0u) lines(p); else if (j.stage == 1u) enlarge(p); else if (j.stage == 2u) compare(p); else if (j.stage == 3u) correct(p); else if (j.stage == 4u) climb(j.a, p);
+    else if (j.stage == 5u) keep(j.b, p, tight(j.a, p, .6)); else if (j.stage == 6u) climb(j.b, p); else if (j.stage == 7u) work[j.target + large(p)] = packUnorm4x8(tight(j.b, p, .4)); else half_(p);
+}

@@ -1,0 +1,25 @@
+
+Photographs of the gamepads
+---------------------------
+All from Wikimedia Commons (commons.wikimedia.org). Each was cut out of its background, straightened, resized and
+cleaned (dust, grain, a little sharpness).
+Those under a Creative Commons licence stay under that same licence; the marks shown belong to their owners.
+
+Xbox 360 Controller             "Xbox-360-Wireless-Controller-White.png", Evan-Amos, public domain
+Xbox Wireless Controller        "Xbox Series Controller Carbon Black.jpg", uKER, CC BY-SA 4.0
+Xbox Elite Controller           "Xbox One Elite Controller (front).jpg", Mliu92, CC BY-SA 3.0
+Xbox Elite Series 2             "Xbox One Elite Wireless Controller Series 2 (Model 1797).jpg", mliu92, CC BY-SA 2.0
+Nintendo Switch Pro Controller  "Nintendo-Switch-Pro-Controller-FL.jpg", Evan-Amos, public domain
+Switch 2 Pro Controller         "Switch 2 Pro Controller.jpg", 茅野ふたば, CC BY-SA 4.0
+Sixaxis                         "PlayStation3-Sixaxis.png", Evan-Amos, public domain
+DualShock 3                     "PlayStation3-DualShock3.png", Evan-Amos, public domain
+DualShock 4                     "DualShock 4.jpg", Evan-Amos, public domain
+DualSense                       "Playstation 5 DualSense controller in Midnight Black, 2026-02-07 (front).jpg", Chris Woodrich, CC BY-SA 4.0
+DualSense Edge                  "DualSense Edge Controller.jpg", Sonson2, CC0
+Steam Deck                      "Steamdecklcd.png", ChrisRebb, CC0
+ROG Ally X                      "ROG Xbox Ally X.jpg", XBOX 360 ONE, public domain (the 2025 model, sold as ROG Xbox Ally X)
+Legion Go                       "Lenovo Legion Go.jpg", TaurusEmerald, CC BY-SA 4.0
+GPD Win 4                       no free photograph was found: that of the Xbox gamepad stands for it
+The screens of these consoles were darkened, and what held the Legion Go was taken away.
+
+Licences: creativecommons.org/licenses/by-sa/4.0, /by-sa/3.0, /by-sa/2.0; creativecommons.org/publicdomain/zero/1.0
