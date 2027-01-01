@@ -22,7 +22,7 @@ Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 ## At a glance
 
 - **The original game, untouched.** Physics, rules, opponents and lap times come from the code on your disc, which is only ever read.
-- **A picture worthy of a modern screen**, without changing the art direction: no replaced models, no redrawn textures, no new colours.
+- **A picture worthy of a modern screen**, without changing the art direction: the models and textures are those of your disc, only drawn finer. Two deliberate touches: dull colours are slightly livened up, and the blur the game added at high speed is removed.
 - **Written from scratch in Rust**, without a single third-party crate.
 - **An installer that does the work**, in seven languages, usable with a mouse, a keyboard or a gamepad.
 
