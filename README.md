@@ -8,7 +8,7 @@
 
 Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 
-[**Download the installers**](../../releases/latest) · [What it brings](#what-the-port-brings) · [NVIDIA, AMD, Intel](#what-your-graphics-card-adds) · [Drives](#made-for-your-drive) · [Requirements](#minimum-requirements) · [Build it](#building-from-source)
+[**Download the installers**](../../releases/latest) · [What it brings](#what-the-port-brings) · [Before and after](#before-and-after) · [NVIDIA, AMD, Intel](#what-your-graphics-card-adds) · [Drives](#made-for-your-drive) · [Requirements](#minimum-requirements) · [Build it](#building-from-source)
 
 </div>
 
@@ -26,8 +26,8 @@ Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 - **Written from scratch in Rust**, without a single third-party crate.
 - **An installer that does the work**, in seven languages, usable with a mouse, a keyboard or a gamepad.
 
-![The same instant of the same race, at the resolution of the console and with the port](docs/comparison.jpg)
-*The same instant of the same race. Left: the resolution of the console, 640x448. Right: the port, 2560x1440 with MSAA 8x.*
+![The same instant of a race in Kras City, as on the console and with the port](docs/comparison.jpg)
+*Kras City, the same instant of the same race. [More comparisons below](#before-and-after).*
 
 ## What the port brings
 
@@ -46,6 +46,26 @@ Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 | **Movies** | Made again in high definition from your disc during the installation, in H.265 or H.264, and decoded by the graphics card |
 
 ![Night race in Kras City](docs/kras-city.jpg)
+
+### Before and after
+On the left, the rendering of the PlayStation 2; on the right, the port in 2560x1440 with its improvements on. Each pair shows the same instant of the same race, and the same part of the picture.
+
+**Spargus City**: the stones of the wall, the steps and the ground get their detail back.
+![Spargus City, before and after](docs/compare-spargus.jpg)
+
+**Icebound Citadel**: the ground stays sharp into the distance, beams and pillars have clean edges.
+![Icebound Citadel, before and after](docs/compare-icebound.jpg)
+
+**Forbidden Jungle**: grass and foliage are cut out cleanly, and the blur of speed is gone.
+![Forbidden Jungle, before and after](docs/compare-jungle.jpg)
+
+**Frozen Speedway**: no more stair-steps along the car, and ice with a visible grain.
+![Frozen Speedway, before and after](docs/compare-frozen.jpg)
+
+**Mini-map, names and portraits**: drawn again at the size of the screen, with the same shapes.
+![Mini-map, names and portraits, before and after](docs/compare-hud.jpg)
+
+*The pictures on the left are not captures of a real console: the port made them with its improvements off, in 448 lines, with the original draw distances and speed blur, then they were enlarged as a television would.*
 
 ### What your graphics card adds
 Everything above works on any card with Vulkan 1.3, whatever its maker, as far as its power, its driver and the screen allow: 120 pictures per second, finer textures, MSAA, FSR 1, HDR, variable refresh rate and movies decoded by the card. Each maker then brings something more:
