@@ -48,18 +48,52 @@ Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 ![Night race in Kras City](docs/kras-city.jpg)
 
 ### Before and after
-On the left, the rendering of the PlayStation 2; on the right, the port in 2560x1440 with its improvements on. Each pair shows the same instant of the same race, and the same part of the picture.
+On the left, the rendering of the PlayStation 2; on the right, the port in 2560x1440 with its improvements on. Each pair shows the same moment of the same race, and the same part of the picture.
 
+#### Draw distance
+**Spargus City**: the tower gets its horns back. At that distance, the console shows a simplified building; the port keeps the detailed one.
+![The heights of Spargus City, before and after](docs/compare-distance-spargus.jpg)
+
+**Forbidden Jungle**: tall grass by the road, and the weapons waiting at the end of the track, seen in full from afar.
+![The end of the track in the Forbidden Jungle, before and after](docs/compare-distance-jungle.jpg)
+
+#### Light
+**Kras City**: each lamp of the vault and its halo stand out, and the light falls on sharp beams.
+![The vault of Kras City, before and after](docs/compare-light-vault.jpg)
+
+**The temple of the Forbidden Jungle**: the flame of the torch has a shape again, and lights carved stone.
+![The temple of the Forbidden Jungle, before and after](docs/compare-light-temple.jpg)
+
+#### Aliasing
+These two are enlarged about four times, to show the points of the picture.
+
+**A barrier in Kras City**: the stair-steps become clean curves.
+![A barrier in Kras City, before and after](docs/compare-aliasing-barrier.jpg)
+
+**The beams of Icebound Citadel**: straight edges against the sky, and the grain of the wood.
+![The beams of Icebound Citadel, before and after](docs/compare-aliasing-beams.jpg)
+
+#### Colourful places
+**Forbidden Jungle**: brighter greens, a clear sky, and cliffs that are no longer blurred by speed.
+![The valley of the Forbidden Jungle, before and after](docs/compare-colours-jungle.jpg)
+
+**Under the trees**: leaves, creepers and rock, each with its own detail.
+![The foliage of the Forbidden Jungle, before and after](docs/compare-colours-canopy.jpg)
+
+**Spargus City**: yellow bodywork, orange dust and pebbles under the wheels.
+![The sand of Spargus City, before and after](docs/compare-colours-spargus.jpg)
+
+**In the grass**: blades cut out cleanly, without the blur of speed.
+![In the grass of the Forbidden Jungle, before and after](docs/compare-jungle.jpg)
+
+#### Textures and interface
 **Spargus City**: the stones of the wall, the steps and the ground get their detail back.
-![Spargus City, before and after](docs/compare-spargus.jpg)
+![The walls of Spargus City, before and after](docs/compare-spargus.jpg)
 
-**Icebound Citadel**: the ground stays sharp into the distance, beams and pillars have clean edges.
+**Icebound Citadel**: the ground stays sharp into the distance.
 ![Icebound Citadel, before and after](docs/compare-icebound.jpg)
 
-**Forbidden Jungle**: grass and foliage are cut out cleanly, and the blur of speed is gone.
-![Forbidden Jungle, before and after](docs/compare-jungle.jpg)
-
-**Frozen Speedway**: no more stair-steps along the car, and ice with a visible grain.
+**Frozen Speedway**: the car and the ice, with a visible grain.
 ![Frozen Speedway, before and after](docs/compare-frozen.jpg)
 
 **Mini-map, names and portraits**: drawn again at the size of the screen, with the same shapes.
