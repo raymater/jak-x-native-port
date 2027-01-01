@@ -63,10 +63,27 @@ Everything above works on any card with Vulkan 1.3, whatever its maker, as far a
 - **NVIDIA**: DLSS and DLAA are fed with the real movement of every triangle, which the port already knows for its 120 pictures per second. Figures and text do not go through the network: they are drawn afterwards, at full resolution. The installer picks the DLSS version that suits your driver. If DLSS turns out to be too heavy for the card, the port goes back to normal drawing by itself.
 - **AMD**: FSR 1 has four settings, Ultra Quality, Quality, Balanced and Performance. It follows the edges of the picture, then sharpens it. The same family of filters, FidelityFX, also serves to enlarge what is seen up close and to sharpen the final picture, on every card.
 - **Intel**: XeSS takes the place of DLSS in the options and receives the same movement data. The installer offers to download it from Intel.
-- **Resizable BAR and Smart Access Memory** need no setting in the game: when they are turned on in the PC, triangles and textures are written straight into the card's memory.
 - On Linux, Smooth Motion and AFMF appear in *Options, Display, Smoothness* when their Vulkan layer is installed. On Windows, they are turned on in the maker's own program. The port's own added pictures remain the default: they start from the real positions, where the driver only sees the finished picture.
 
-The version for old Windows (Direct3D 9) has none of these technologies.
+#### Resizable BAR (Smart Access Memory)
+Normally, the processor only sees a small window of 256 MB on the memory of the graphics card. With Resizable BAR, which AMD calls Smart Access Memory, it reaches the whole of it.
+
+**What it does in the game.** For every picture, the processor hands the card the triangles to draw and, when new ones appear, the textures. Without Resizable BAR, they are first put in the memory of the PC, from where the card fetches them. With it, they are written **straight into the card's memory**: one trip less, so less waiting for the card and less traffic between the two. It should help most when much changes at once, such as the start of a race, a crowded screen or 120 pictures per second. Do not expect a leap: the gain depends on the PC and should stay modest, and the picture is exactly the same. The game also runs perfectly well without it.
+
+**Nothing to set in the game**: it notices Resizable BAR when it starts and uses it. The installer shows whether it is on, in *Your configuration*.
+
+**How to turn it on.** It takes a graphics card that supports it (GeForce RTX 30, Radeon RX 6000, Intel Arc, or later), an up-to-date driver, and a motherboard that offers it. Restart the PC, tap the first key until the UEFI (BIOS) opens, press the second one for the full menus, change the two lines, then save with F10:
+
+| Motherboard | Keys | Menu | Lines to change |
+|---|---|---|---|
+| **ASUS** | Del or F2, then F7 | Advanced > PCI Subsystem Settings | Above 4G Decoding = Enabled<br>Re-Size BAR Support = Auto |
+| **Gigabyte** | Del, then F2 | Settings > IO Ports | Above 4G Decoding = Enabled<br>Re-Size BAR Support = Auto |
+| **MSI** | Del, then F7 | Settings > Advanced > PCI Subsystem Settings | Above 4G memory = Enabled<br>Re-Size BAR Support = Enabled |
+| **ASRock** | Del or F2, then F6 | Advanced > Chipset Configuration | Above 4G Decoding = Enabled<br>Clever Access Memory = Enabled |
+
+Names vary a little from one model to another. If the lines are missing, the maker's latest UEFI may add them. Change nothing else there.
+
+The version for old Windows (Direct3D 9) has none of the technologies of this section.
 
 ### Sound
 - The original stereo mix, or **Dolby Digital 5.1** made from the surround mode of the game, for an amplifier.
