@@ -8,7 +8,7 @@
 
 Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 
-[**Download the installers**](../../releases/latest) · [What it brings](#what-the-port-brings) · [Requirements](#minimum-requirements) · [Build it](#building-from-source)
+[**Download the installers**](../../releases/latest) · [What it brings](#what-the-port-brings) · [NVIDIA, AMD, Intel](#what-your-graphics-card-adds) · [Drives](#made-for-your-drive) · [Requirements](#minimum-requirements) · [Build it](#building-from-source)
 
 </div>
 
@@ -47,6 +47,27 @@ Linux · Windows 10/11 · Windows 2000 to 7 · macOS
 
 ![Night race in Kras City](docs/kras-city.jpg)
 
+### What your graphics card adds
+Everything above works on any card with Vulkan 1.3, whatever its maker, as far as its power, its driver and the screen allow: 120 pictures per second, finer textures, MSAA, FSR 1, HDR, variable refresh rate and movies decoded by the card. Each maker then brings something more:
+
+| | NVIDIA GeForce | AMD Radeon | Intel Arc |
+|---|---|---|---|
+| **Picture rebuilt by AI** | **DLSS Super Resolution**: Quality, Balanced or Performance (RTX) | – | **XeSS Super Resolution** (Windows) |
+| **Smoothing by AI, at full resolution** | **DLAA** (RTX) | – | **XeSS Native AA** (Windows) |
+| **Upscaling without AI** | FSR 1 | **FSR 1** | FSR 1 |
+| **Pictures added by the driver**, instead of the port's own | **Smooth Motion** (RTX 40 or later) | **Fluid Motion Frames (AFMF)** | – |
+| **Direct access to the card's memory** | Resizable BAR | Smart Access Memory | Resizable BAR |
+| **Variable refresh rate** | G-Sync, G-Sync Compatible | FreeSync | Adaptive-Sync |
+| **Making the HD movies** | On the card (NVENC), in H.265 or H.264 | On the processor | On the processor |
+
+- **NVIDIA**: DLSS and DLAA are fed with the real movement of every triangle, which the port already knows for its 120 pictures per second. Figures and text do not go through the network: they are drawn afterwards, at full resolution. The installer picks the DLSS version that suits your driver. If DLSS turns out to be too heavy for the card, the port goes back to normal drawing by itself.
+- **AMD**: FSR 1 has four settings, Ultra Quality, Quality, Balanced and Performance. It follows the edges of the picture, then sharpens it. The same family of filters, FidelityFX, also serves to enlarge what is seen up close and to sharpen the final picture, on every card.
+- **Intel**: XeSS takes the place of DLSS in the options and receives the same movement data. The installer offers to download it from Intel.
+- **Resizable BAR and Smart Access Memory** need no setting in the game: when they are turned on in the PC, triangles and textures are written straight into the card's memory.
+- On Linux, Smooth Motion and AFMF appear in *Options, Display, Smoothness* when their Vulkan layer is installed. On Windows, they are turned on in the maker's own program. The port's own added pictures remain the default: they start from the real positions, where the driver only sees the finished picture.
+
+The version for old Windows (Direct3D 9) has none of these technologies.
+
 ### Sound
 - The original stereo mix, or **Dolby Digital 5.1** made from the surround mode of the game, for an amplifier.
 - During a race, sound effects also come out of the speaker of the **DualSense** (USB cable) and of the **DualShock 4**.
@@ -69,6 +90,27 @@ Split screen as on the console, local network, and **online from player to playe
 - Everything is set from the Options menu of the game, while playing.
 
 <div align="center"><img src="docs/display-options.jpg" alt="The Display page of the options" width="620"></div>
+
+### Made for your drive
+At every start, the game recognises the drive it is on and reads the disc image in the way that suits it, ahead of time and beside the game:
+
+| Drive | How it is read | Why |
+|---|---|---|
+| **NVMe SSD** | 8 reads of 1 MB at the same time | Such a drive gives its full speed only when its queues are full |
+| **SATA SSD** | 2 reads of 4 MB at the same time | One on the wire, the next one ready |
+| **Hard disk** | One read at a time, by blocks of 4 MB, in the order of the disc; music or a movie that has begun is read to its end | The head moves as little as possible: its movements are what costs |
+| **USB drive, SD card** | One read at a time, whose size follows the real speed of the drive; what the game loads is kept in memory, the rest is read in quiet moments | No long wait behind another read, and no need to go back to the drive in the middle of a race |
+
+On every drive:
+- **Tracks, cars and menus in memory**: everything the game loads in one go is in the first 407 MB of the disc, read while the game starts if there is enough free memory. What the game asks for always goes first.
+- **Unpacking shared between the cores** of the processor.
+
+On USB drives and SD cards:
+- A read that drags on is asked again, and a drive that is unplugged then put back is found again.
+- If the drive slows down, the original textures stay on screen a little longer instead of freezing the picture.
+- Nothing is written to it while you play: saves, settings and caches are in your personal folder.
+
+The installer takes the drive into account too: it shows the type and free space of each one, reserves the room in one piece, lets a USB drive or a card breathe when it slows down, tells you when a USB 3 drive is plugged into a USB 2 socket, and refuses FAT32, which cannot hold a file as large as the game.
 
 ## Minimum requirements
 
