@@ -50,7 +50,7 @@ fn icon_file(picture: &dyn Fn(usize) -> Option<Vec<u8>>) -> Option<Vec<u8>> {
 pub fn make_shortcut(folder: &Path, picture: &dyn Fn(usize) -> Option<Vec<u8>>) -> Result<(), String> {
     let icon = folder.join(ICON); fs::write(&icon, icon_file(picture).ok_or(words::NO_ICON.now())?).map_err(|e| format!("{}: {e}", icon.display()))?; let (program, to) = (folder.join(PROGRAM), link().ok_or("APPDATA")?);
     if !com::write_shortcut(&to, &program, "", &icon, "Jak X: Combat Racing") { return Err(to.display().to_string()); }
-    for (n, v) in [("DisplayName", "Jak X: Combat Racing".to_string()), ("DisplayVersion", VERSION.into()), ("DisplayIcon", icon.display().to_string()), ("InstallLocation", folder.display().to_string()), ("UninstallString", format!("\"{}\" desinstaller", program.display()))] { keep(n, &v); } keep_number("NoModify", 1); keep_number("NoRepair", 1); Ok(())
+    for (n, v) in [("DisplayName", "Jak X: Combat Racing".to_string()), ("DisplayVersion", VERSION.into()), ("DisplayIcon", icon.display().to_string()), ("InstallLocation", folder.display().to_string()), ("UninstallString", format!("\"{}\" uninstall", program.display()))] { keep(n, &v); } keep_number("NoModify", 1); keep_number("NoRepair", 1); Ok(())
 }
 pub fn drop_shortcut() { if let Some(f) = shortcut() { let _ = fs::remove_file(f.join(ICON)); } if let Some(l) = link() { let _ = fs::remove_file(l); } unsafe { RegDeleteTreeW(PLAYER, wide(ENTRY).as_ptr()); } }
 /// Starts the game, which goes on without the installer.
@@ -58,12 +58,12 @@ pub fn play(folder: &Path) { let mut c = Command::new(folder.join(PROGRAM)); let
 /// Started from a terminal, the installer writes there.
 pub fn begin() { terminal(); }
 pub fn terminal() { unsafe { AttachConsole(!0); } }
-const ASIDE: &str = "jakx-desinstaller-";
+const ASIDE: &str = "jakx-uninstall-";
 /// Windows does not let a program that runs be removed: the work is given to a copy of it, elsewhere. True: done by that one.
 pub fn step_aside(folder: &Path) -> bool {
     let Ok(me) = std::env::current_exe() else { return false }; if me.parent().map(|p| p.canonicalize().ok()) != Some(folder.canonicalize().ok()) { return false; }
     let copy = std::env::temp_dir().join(format!("{ASIDE}{}.exe", std::process::id())); let rest: Vec<String> = std::env::args().skip(2).filter(|a| a.starts_with("--")).collect(); if fs::copy(&me, &copy).is_err() { return false; }
-    let r = Command::new(&copy).current_dir(std::env::temp_dir()).arg("desinstaller").arg(folder).args(&rest).spawn(); match r { Ok(mut p) => { if !rest.is_empty() { std::process::exit(p.wait().ok().and_then(|s| s.code()).unwrap_or(1)); } true } Err(_) => false }
+    let r = Command::new(&copy).current_dir(std::env::temp_dir()).arg("uninstall").arg(folder).args(&rest).spawn(); match r { Ok(mut p) => { if !rest.is_empty() { std::process::exit(p.wait().ok().and_then(|s| s.code()).unwrap_or(1)); } true } Err(_) => false }
 }
 /// The copy made above goes away a moment after its end.
 pub fn end() { if let Ok(me) = std::env::current_exe() && me.file_name().is_some_and(|n| n.to_string_lossy().starts_with(ASIDE)) { let _ = { use std::os::windows::process::CommandExt; super::quiet(Command::new("cmd").raw_arg(format!("/d /s /c \"ping -n 3 127.0.0.1 >nul & del \"{}\"\"", me.display()))).spawn() }; } }

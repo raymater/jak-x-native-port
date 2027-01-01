@@ -43,18 +43,32 @@ impl Part {
     pub fn put(&self, to: &Path) -> io::Result<()> { let (from, out) = (File::open(&self.file)?, File::create(to)?); let mut b = vec![0u8; 1 << 20]; let mut at = 0; while at < self.len { let n = (self.len - at).min(1 << 20) as usize; crate::sys::read_at(&from, &mut b[..n], self.at + at)?; crate::sys::write_at(&out, &b[..n], at)?; at += n as u64; } out.sync_all() }
 }
 const AT_WORK: &str = "jakx-microsoft-";
+const WORK_LOCK: &str = "lock";
 /// Removes a folder and all it holds, by the oldest means there are: Rust's own way asks Windows for what it only knows since Vista. Links are not followed.
-pub fn erase_folder(d: &Path) -> io::Result<()> {
+fn erase_contents(d: &Path, keep_lock: bool) -> io::Result<()> {
     for e in std::fs::read_dir(d)?.flatten() {
-        let (p, t) = (e.path(), e.file_type()?); if t.is_dir() { erase_folder(&p)?; continue; } if std::fs::remove_file(&p).is_ok() { continue; } if t.is_symlink() { std::fs::remove_dir(&p).or_else(|_| std::fs::remove_file(&p))?; continue; }
+        let (p, t) = (e.path(), e.file_type()?); if keep_lock && e.file_name().to_string_lossy() == WORK_LOCK { continue; } if t.is_dir() { erase_folder(&p)?; continue; } if std::fs::remove_file(&p).is_ok() { continue; } if t.is_symlink() { std::fs::remove_dir(&p).or_else(|_| std::fs::remove_file(&p))?; continue; }
         let mut m = e.metadata()?.permissions(); #[allow(clippy::permissions_set_readonly_false)] m.set_readonly(false); let _ = std::fs::set_permissions(&p, m); let mut r = std::fs::remove_file(&p); for _ in 0..10 { if r.is_ok() { break; } std::thread::sleep(std::time::Duration::from_millis(200)); r = std::fs::remove_file(&p); } r?; // a program just ended may still be held
-    } std::fs::remove_dir(d)
+    }
+    Ok(())
+}
+pub fn erase_folder(d: &Path) -> io::Result<()> { erase_contents(d, false)?; std::fs::remove_dir(d) }
+/// Removes a stale work directory only when its lock is not held by another installer.
+fn clean_work(d: &Path) {
+    let lock_path = d.join(WORK_LOCK);
+    if let Ok(lock) = File::options().write(true).open(&lock_path) {
+        if lock.try_lock().is_err() { return; }
+        if erase_contents(d, true).is_err() { return; }
+        drop(lock); let _ = std::fs::remove_file(&lock_path); let _ = std::fs::remove_dir(d);
+    } else { let _ = erase_folder(d); }
 }
 /// What a setup left that restarted the computer before this installer could clean up.
-pub fn clean_old() { for e in std::fs::read_dir(crate::sys::cache()).into_iter().flatten().flatten() { if e.file_name().to_string_lossy().starts_with(AT_WORK) && e.file_type().is_ok_and(|t| t.is_dir()) { let _ = erase_folder(&e.path()); } } }
+pub fn clean_old() { for e in std::fs::read_dir(crate::sys::cache()).into_iter().flatten().flatten() { if e.file_name().to_string_lossy().starts_with(AT_WORK) && e.file_type().is_ok_and(|t| t.is_dir()) { clean_work(&e.path()); } } }
 /// Lets Microsoft's own setup do its work, before the player's eyes: they read and accept its terms there.
 pub fn supply(l: &Lack, part: &Part) -> io::Result<()> {
-    let d = crate::sys::cache().join(format!("{AT_WORK}{}", std::process::id())); std::fs::create_dir_all(&d)?; let r = run(l, part, &d); if let Err(e) = erase_folder(&d) { eprintln!("[parts] {}: {e}", d.display()); } r
+    let d = crate::sys::cache().join(format!("{AT_WORK}{}", std::process::id())); std::fs::create_dir_all(&d)?;
+    let lock = File::options().write(true).create(true).open(d.join(WORK_LOCK))?; lock.try_lock().map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
+    let r = run(l, part, &d); drop(lock); if let Err(e) = erase_folder(&d) { eprintln!("[parts] {}: {e}", d.display()); } r
 }
 fn run(l: &Lack, part: &Part, d: &Path) -> io::Result<()> {
     let p = d.join(&part.name); part.put(&p)?; let mut c = std::process::Command::new(&p); if *l == Lack::DirectX { // it first only unpacks what it holds

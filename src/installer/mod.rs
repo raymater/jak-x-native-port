@@ -166,12 +166,27 @@ fn drop_tool(w: &mut Work) { if w.list.iter().any(|n| n == convert::TOOL) { for 
 fn clean_films() { for f in fs::read_dir(crate::films::folder()).into_iter().flatten().flatten() { if f.path().extension().is_some_and(|x| x == "part" || x == "glsl") { let _ = fs::remove_file(f.path()); } } }
 /// Does it all; what the player should know at the end, or why it stopped. What is not essential only leaves a note. Stopped before the
 /// game is ready, it leaves nothing behind.
+fn clean_parts(folder: &Path) {
+    let Ok(root) = folder.canonicalize() else { return };
+    fn walk(dir: &Path, root: &Path) {
+        let Ok(entries) = fs::read_dir(dir) else { return };
+        for entry in entries.flatten() {
+            let Ok(meta) = fs::symlink_metadata(entry.path()) else { continue };
+            let path = entry.path();
+            if meta.file_type().is_symlink() { continue; }
+            if meta.is_dir() { if path.starts_with(root) { walk(&path, root); } }
+            else if path.extension().is_some_and(|e| e == "part") { let _ = fs::remove_file(path); }
+        }
+    }
+    walk(&root, &root);
+}
+
 pub fn install(p: &Plan, stop: &dyn Fn() -> bool, said: &mut Say) -> Result<Vec<String>, String> {
-    early::clean_old(); if p.folder.is_dir() { ffmpeg::clean(&p.folder); } if installed(&p.folder) || p.folder.is_dir() { for n in [IMAGE, PROGRAM, LIST].into_iter().chain(setup::files().iter().map(|f| f.0)) { let _ = fs::remove_file(p.folder.join(format!("{n}.part"))); } } // what an installation cut short left there
+    early::clean_old(); clean_parts(&p.folder); if p.folder.is_dir() { ffmpeg::clean(&p.folder); } if installed(&p.folder) || p.folder.is_dir() { for n in [IMAGE, PROGRAM, LIST].into_iter().chain(setup::files().iter().map(|f| f.0)) { let _ = fs::remove_file(p.folder.join(format!("{n}.part"))); } } // what an installation cut short left there
     let mut notes = vec![]; let had = installed(&p.folder); let parents: Vec<PathBuf> = p.folder.ancestors().take_while(|a| !a.exists()).map(PathBuf::from).collect(); fs::create_dir_all(&p.folder).map_err(|e| trouble(&p.folder, e))?;
     let old = if had { listed(&p.folder) } else { vec![] }; let mut w = Work { p, list: old, new: !had, stop }; said(Stage::Program, 0.0, String::new());
     let first = w.program().and_then(|_| { said(Stage::Disc, 0.0, words::READING.now().into()); w.disc(&mut |f, t| said(Stage::Disc, f, t), &mut notes) }).and_then(|_| w.keep_list());
-    if let Err(e) = first { if w.new { let _ = w.keep_list(); erase(&p.folder); for d in &parents { let _ = fs::remove_dir(d); } } return Err(e); }
+    if let Err(e) = first { if w.new { let _ = w.keep_list(); let _ = erase(&p.folder); for d in &parents { let _ = fs::remove_dir(d); } } return Err(e); }
     said(Stage::Settings, 0.0, String::new()); w.settings(&mut notes);
     if let Some(driver) = p.dlss {
         said(Stage::Dlss, 0.0, words::by(driver.0, words::CONNECTING.now())); let own = driver.0.library().0; let d = p.folder.join(own); let say = |t: &str| words::by(driver.0, t); let r = network::install(&d, driver, stop, &mut |f, t| said(Stage::Dlss, f, t));
@@ -183,7 +198,39 @@ pub fn install(p: &Plan, stop: &dyn Fn() -> bool, said: &mut Say) -> Result<Vec<
     if p.films.kind().is_some() { said(Stage::Films, 0.0, words::FIRST_FILMS.now().into()); match w.films(&mut |f, t| said(Stage::Films, f, t)) { Ok(()) => drop_tool(&mut w), Err(e) => { if e == words::no_films() { drop_tool(&mut w); } notes.push(words::FILMS_NOT.with(&[without.as_ref().filter(|_| e == words::no_films()).unwrap_or(&e)])); } } } Ok(notes)
 }
 fn listed(folder: &Path) -> Vec<String> { fs::read_to_string(folder.join(LIST)).unwrap_or_default().lines().filter(|l| !l.starts_with('#') && !l.is_empty() && Path::new(l).components().all(|c| matches!(c, Component::Normal(_)))).map(String::from).collect() }
-fn erase(folder: &Path) { let l = listed(folder); for n in &l { let _ = fs::remove_file(folder.join(n)); } for n in &l { for d in Path::new(n).ancestors().skip(1).filter(|d| !d.as_os_str().is_empty()) { let _ = fs::remove_dir(folder.join(d)); } } let _ = fs::remove_dir(folder); }
+/// Walks only real directories below the installation root; an intermediate symlink must never redirect cleanup elsewhere.
+fn safe_parent(root: &Path, relative: &Path) -> Option<PathBuf> {
+    let mut at = root.to_path_buf();
+    for component in relative.parent()?.components() {
+        let Component::Normal(name) = component else { return None };
+        at.push(name);
+        let kind = fs::symlink_metadata(&at).ok()?.file_type();
+        if !kind.is_dir() || kind.is_symlink() { return None; }
+    }
+    Some(at)
+}
+fn erase(folder: &Path) -> Result<(), String> {
+    let Ok(root) = folder.canonicalize() else { return Ok(()) };
+    let l = listed(&root);
+    let mut failures = vec![];
+    for n in &l {
+        let relative = Path::new(n);
+        let Some(parent) = safe_parent(&root, relative) else { continue };
+        let Some(name) = relative.file_name() else { continue };
+        let file = parent.join(name);
+        if fs::symlink_metadata(&file).is_ok_and(|m| m.file_type().is_file() || m.file_type().is_symlink()) { if let Err(e) = fs::remove_file(&file) { failures.push(format!("{}: {e}", file.display())); } }
+    }
+    for n in &l {
+        for d in Path::new(n).ancestors().skip(1).filter(|d| !d.as_os_str().is_empty()) {
+            let Some(parent) = safe_parent(&root, d) else { continue };
+            let Some(name) = d.file_name() else { continue };
+            let dir = parent.join(name);
+            if fs::symlink_metadata(&dir).is_ok_and(|m| m.file_type().is_dir() && !m.file_type().is_symlink()) { if let Err(e) = fs::remove_dir(&dir) { if e.kind() != std::io::ErrorKind::DirectoryNotEmpty { failures.push(format!("{}: {e}", dir.display())); } } }
+        }
+    }
+    if fs::symlink_metadata(folder).is_ok() { if let Err(e) = fs::remove_dir(folder) { if e.kind() != std::io::ErrorKind::DirectoryNotEmpty { failures.push(format!("{}: {e}", folder.display())); } } }
+    if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
+}
 /// The game's Memory Card (see card_folder in ee/kernel.rs), if there is something on it.
 pub fn saves() -> Option<PathBuf> { let d = sys::data().join("card1"); fs::read_dir(&d).ok()?.next()?.ok()?; Some(d) }
 /// A folder as people write it.
@@ -191,16 +238,18 @@ pub fn short(p: &Path) -> String { p.strip_prefix(sys::home()).map_or_else(|_| p
 /// Takes away what was installed, the shortcut if it is this one's, and, if asked, the films and the saves. Settings stay.
 pub fn remove(folder: &Path, films: bool, save: bool) -> Result<(), String> {
     if !installed(folder) { return Err(words::NOT_INSTALLED.with(&[&folder.to_string_lossy()])); }
-    let real = |p: &Path| p.canonicalize().unwrap_or_default(); if setup::shortcut().is_some_and(|f| real(&f) == real(folder)) { setup::drop_shortcut(); } erase(folder);
+    let erased = erase(folder);
+    if let Err(e) = erased { return Err(e); }
+    let real = |p: &Path| p.canonicalize().unwrap_or_default(); if setup::shortcut().is_some_and(|f| real(&f) == real(folder)) { setup::drop_shortcut(); }
     if films { let d = PathBuf::from(crate::films::folder()); for f in fs::read_dir(&d).into_iter().flatten().flatten() { if f.path().extension().is_some_and(|x| x == "hevc" || x == "h264" || x == "idx") { let _ = fs::remove_file(f.path()); } } let _ = fs::remove_dir(d); }
     if save && let Some(d) = saves() { parts::erase_folder(&d).map_err(|e| words::SAVE_STUCK.with(&[&short(&d), &e.to_string()]))?; } Ok(())
 }
 /// Is this start of the program one of the installer's? Then does its work.
 pub fn started(args: &[String]) -> Option<i32> {
     let me = std::env::current_exe().ok()?; let named = me.file_name()?.to_string_lossy().to_lowercase().contains("install"); let first = args.get(1).map(String::as_str);
-    match first { Some("version") => { println!("{VERSION}"); return Some(0); } Some("carte") => return Some(guard(|| machine::probe(args.get(2).map(String::as_str))).unwrap_or_else(|e| { eprintln!("error: {e}"); 1 })), Some("installer" | "desinstaller") => {} _ if named => {} _ => return None }
+    match first { Some("version") => { println!("{VERSION}"); return Some(0); } Some("probe") => return Some(guard(|| machine::probe(args.get(2).map(String::as_str))).unwrap_or_else(|e| { eprintln!("error: {e}"); 1 })), Some("install" | "uninstall") => {} _ if named => {} _ => return None }
     setup::begin();
-    let rest = &args[if matches!(first, Some("installer" | "desinstaller")) { 2 } else { 1 }.min(args.len())..]; let gone = (first == Some("desinstaller")).then(|| rest.iter().find(|a| !a.starts_with("--")).map(PathBuf::from).unwrap_or_else(|| me.parent().unwrap_or(Path::new("/")).into()));
+    let rest = &args[if matches!(first, Some("install" | "uninstall")) { 2 } else { 1 }.min(args.len())..]; let gone = (first == Some("uninstall")).then(|| rest.iter().find(|a| !a.starts_with("--")).map(PathBuf::from).unwrap_or_else(|| me.parent().unwrap_or(Path::new("/")).into()));
     if gone.as_deref().is_some_and(setup::step_aside) { return Some(0); } words::speak(&proposed_language(gone.is_some())); sys::heed_the_end(); early::clean_old(); parts::clean_old();
     let code = if rest.iter().any(|a| a.starts_with("--")) { text::run(rest, gone) } else { guard(|| screens::run(gone.clone())).unwrap_or_else(|e| { eprintln!("{e}"); text::run(rest, gone) }) }; early::end();
     setup::end(); Some(code)

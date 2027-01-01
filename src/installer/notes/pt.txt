@@ -6,7 +6,7 @@ Idioma        : «langue = portugais» nessas definições (ou anglais, francais
                 no jogo, nas opções; cada jogo guardado mantém o seu
 Jogos guardados: ~/.local/share/ps2rt/card1
 Filmes HD     : ~/.local/share/ps2rt/films
-Desinstalar   : desinstaller.sh; pergunta se quer conservar o seu jogo guardado (Memory Card)
+Desinstalar   : uninstall.sh; pergunta se quer conservar o seu jogo guardado (Memory Card)
 
 JAKX.iso é a cópia do seu próprio disco. Destina-se apenas ao seu uso: não a distribua.
 O logótipo «PlayStation 2» aparece antes do jogo; qualquer tecla salta-o. «logo_console = non» nas definições retira-o.

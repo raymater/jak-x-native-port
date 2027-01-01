@@ -185,15 +185,29 @@ fn shader(key: u32) -> Vec<u32> {
 pub struct Nine {
     controls: Arc<Controls>, place: Option<usize>, card: Option<Card>, version: u64, set: VideoSettings, warned: HashSet<(&'static str, u64)>, targets: Vec<Target>, textures: Map64<Texture>, spare: Vec<Texture>, bytes: u64, memo: Vec<Memo>, frame: u64, s: State, batch: Vec<Vtx>, held: Vec<Held>, ready: Vec<Corner>, from: Area, to: Area,
     shown: Option<usize>, straight: u64, area: [f32; 4], hide: u32, lost: bool, pieces: Pieces, signs: Option<Arc<Signs>>, sheet: Arc<Sheet>, laid: Option<(Object, Rect, [f32; 2])>, laid_at: [u32; 2], decodes: u64, copies: u64,
+    logo: Option<Object>, logo_number: i64,
 }
 unsafe impl Send for Nine {}
 impl Nine {
     /// `place`: the window; None: pictures are only taken by the tests. The card itself is opened by the thread that draws.
     pub fn new(controls: Arc<Controls>, place: Option<Place>) -> Nine {
-        Nine { version: controls.version(), set: controls.video(), controls, place: place.map(|p| p.1), card: None, warned: HashSet::new(), targets: vec![], textures: Default::default(), spare: vec![], bytes: 0, memo: vec![Memo::default(); 4096], frame: 0, s: State::default(), batch: Vec::with_capacity(1 << 15), held: vec![], ready: vec![], from: Area::default(), to: Area::default(), shown: None, straight: 0, area: [0.0, 0.0, 1.0, 1.0], hide: 0, lost: false, pieces: Pieces::default(), signs: None, sheet: Arc::default(), laid: None, laid_at: [0; 2], decodes: 0, copies: 0 }
+        Nine { version: controls.version(), set: controls.video(), controls, place: place.map(|p| p.1), card: None, warned: HashSet::new(), targets: vec![], textures: Default::default(), spare: vec![], bytes: 0, memo: vec![Memo::default(); 4096], frame: 0, s: State::default(), batch: Vec::with_capacity(1 << 15), held: vec![], ready: vec![], from: Area::default(), to: Area::default(), shown: None, straight: 0, area: [0.0, 0.0, 1.0, 1.0], hide: 0, lost: false, pieces: Pieces::default(), signs: None, sheet: Arc::default(), laid: None, laid_at: [0; 2], decodes: 0, copies: 0, logo: None, logo_number: -1 }
     }
     fn warn(&mut self, what: &'static str, detail: u64) { if self.warned.insert((what, detail)) { eprintln!("[video] {what} ({detail:x})"); } }
     fn inside_window(&self) -> [u32; 2] { let mut r = [0; 4]; if let Some(w) = self.place { unsafe { GetClientRect(w as Handle, &mut r); } } [r[2] as u32, r[3] as u32] }
+    /// Displays one pre-decoded MPEG-2 logo frame in the Direct3D 9 window.
+    pub fn logo_frame(&mut self, n: usize) -> bool {
+        let [w, h] = self.inside_window(); if w == 0 || h == 0 { return false; }
+        if self.logo_number as usize != n {
+            let Some((dots, iw, ih)) = crate::logo::dx9_frame_rgba(n) else { return false };
+            let c = self.card(); let texture = c.load(iw, ih, &[dots]); let Some(texture) = texture else { return false };
+            self.logo = Some(texture); self.logo_number = n as i64;
+        }
+        let texture_handle = match &self.logo { Some(texture) => texture.0, None => return false };
+        let [w, h] = self.inside_window(); let (steady, c) = (self.steady(), self.card()); if steady != c.vsync { c.vsync = steady; }
+        let back = unsafe { let mut p = null_mut(); if call!(c.it, 18, (u32, u32, u32, *mut *mut c_void), 0, 0, 0, &mut p) < 0 { return false; } Object(p) };
+        c.target(&back, None, None); c.cut(Rect { x0: 0, y0: 0, x1: w as i32, y1: h as i32 }); c.clear(false); c.give(texture_handle); c.filter(Filter { linear: [true, true, false], clamp: [true; 2] }); for (s, v) in [(168, 7), (7, 0), (27, 0)] { c.state(s, v); } c.number(3, [1.0, 0.0, 0.0, 1.0]); c.program(TEXTURE | 1 << FUNCTION | 1 << TEST); let (nw, nh) = ((h as f32 * 4.0 / 3.0).min(w as f32), (w as f32 * 3.0 / 4.0).min(h as f32)); let r = Rect { x0: ((w as f32 - nw) / 2.0) as i32, y0: ((h as f32 - nh) / 2.0) as i32, x1: ((w as f32 + nw) / 2.0) as i32, y1: ((h as f32 + nh) / 2.0) as i32 }; c.lay(r, [0.0, 0.0, 1.0, 1.0]); let r = Rect { x0: 0, y0: 0, x1: w as i32, y1: h as i32 }; let c = self.card.as_mut().unwrap(); let r = unsafe { call!(c.it, 42, ()); let r = c.hand(&r); call!(c.it, 41, ()); r }; r >= 0
+    }
     fn card(&mut self) -> &mut Card {
         if self.card.is_none() { let w = self.inside_window(); let window = self.place.map_or_else(|| unsafe { GetDesktopWindow() }, |p| p as Handle); let c = Card::open(window, w.map(|v| v.max(64)), self.steady()); eprintln!("[video] Direct3D 9: {}", look().map_or(String::new(), |l| l.0)); self.card = Some(c); } self.card.as_mut().unwrap()
     }

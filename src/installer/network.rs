@@ -57,9 +57,9 @@ fn start(from: &str, to: &Path) -> Result<Child, String> {
 }
 /// `size`: what to expect, to say how far it is. Cut short, it goes on from there, as long as it gets further.
 pub fn fetch(from: &str, to: &Path, size: u64, seal: &str, stop: &dyn Fn() -> bool, said: &mut dyn FnMut(f32)) -> Result<(), String> {
-    let part = PathBuf::from(format!("{}.part", to.display())); let clean = |e: &str| { let _ = std::fs::remove_file(&part); Err(e.to_string()) }; let _ = std::fs::remove_file(&part); let got = || std::fs::metadata(&part).map_or(0, |m| m.len()); let (mut p, mut before) = (start(from, &part)?, 0);
-    let end = loop { match p.try_wait() { Ok(Some(s)) => { if s.success() || got() <= before { break s.success(); } before = got(); p = start(from, &part)?; } Ok(None) => {} Err(_) => break false } if stop() { let _ = p.kill(); let _ = p.wait(); return clean(STOPPED); } said((got() as f32 / size as f32).min(1.0)); std::thread::sleep(Duration::from_millis(50)); };
-    if !end { return clean(words::NOT_RECEIVED.now()); } if !genuine(&part, size, seal) { return clean(words::NOT_GENUINE.now()); } std::fs::rename(&part, to).map_err(|e| e.to_string())
+    let part = PathBuf::from(format!("{}.part", to.display())); let clean = |e: &str| { let _ = std::fs::remove_file(&part); Err(e.to_string()) }; let _ = std::fs::remove_file(&part); let got = || std::fs::metadata(&part).map_or(0, |m| m.len()); let (mut p, mut before, mut tries) = (start(from, &part)?, 0, 0);
+    let end = loop { match p.try_wait() { Ok(Some(s)) => { tries += 1; if got() >= size { break genuine(&part, size, seal); } if tries >= 12 { break false; } if s.success() || got() <= before { before = got(); p = start(from, &part)?; } else { before = got(); p = start(from, &part)?; } } Ok(None) => {} Err(_) => break false } if stop() { let _ = p.kill(); let _ = p.wait(); return clean(STOPPED); } said((got() as f32 / size as f32).min(1.0)); std::thread::sleep(Duration::from_millis(50)); };
+    if !end { return clean(if got() == size { words::NOT_GENUINE.now() } else { words::NOT_RECEIVED.now() }); } if !genuine(&part, size, seal) { return clean(words::NOT_GENUINE.now()); } std::fs::rename(&part, to).map_err(|e| e.to_string())
 }
 /// Puts the newest library the driver accepts into `folder`; says which. Those already there and genuine are kept.
 pub fn install(folder: &Path, driver: Driver, stop: &dyn Fn() -> bool, said: &mut dyn FnMut(f32, String)) -> Result<String, String> {

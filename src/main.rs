@@ -38,7 +38,11 @@ fn run(path: &str, limit: Option<u64>) -> i32 {
     if play && own.video.maker > 0 { maker::wake(own.video.maker as usize - 1); }
     let draw = play || !env_on("PS2RT_SOFTWARE");
     #[cfg(all(windows, target_arch = "x86"))]
-    let sink = draw.then(|| Box::new(ps2rt::video::nine::Nine::new(controls.clone(), window.as_ref().map(|w| w.borrow().place()))) as Box<dyn Sink>); // the old Windows: Direct3D 9
+    let sink = draw.then(|| {
+        let mut nine = ps2rt::video::nine::Nine::new(controls.clone(), window.as_ref().map(|w| w.borrow().place()));
+        if play && own.logo || env_on("PS2RT_LOGO") { if !ps2rt::logo::play_dx9(&mut nine, &window, &own, &controls) { return None; } }
+        Some(Box::new(nine) as Box<dyn Sink>)
+    }).flatten(); // the old Windows: Direct3D 9, MPEG-2 pre-decoded frames only
     #[cfg(not(all(windows, target_arch = "x86")))]
     let sink = {
     let vk = draw.then(|| Arc::new(Vk::new(window.as_ref().map(|w| w.borrow().place()))));

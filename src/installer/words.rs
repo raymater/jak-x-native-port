@@ -317,109 +317,109 @@ ASK_DLSS "Do you accept this licence, and should DLSS be downloaded?" "Acceptez-
 INSTALLED_IN "Jak X is installed in {0}" "Jak X est installé dans {0}" "Jak X ist in {0} installiert" "Jak X está instalado en {0}" "Jak X è installato in {0}" "Jak X установлен в {0}" "O Jak X está instalado em {0}";
 HELP
 "Jak X installer, without a window:
-  --texte                  ask the questions in the terminal
-  --oui                    ask nothing: the choices below, or the default ones
-  --langue=LANGUAGE        language of the game and of the installer: {0}
-  --disque=PATH            disc drive ({1}); by default, the first one
+  --text                   ask the questions in the terminal
+  --yes                    ask nothing: the choices below, or the default ones
+  --language=LANGUAGE      language of the game and of the installer: {0}
+  --drive=PATH             disc drive ({1}); by default, the first one
   --image=PATH             image of a disc you own, instead of a drive
-  --dossier=PATH           where to install
-  --sans-copie-avance      do not copy the game while the questions are asked
-  --licence-dlss-acceptee  download NVIDIA DLSS, whose licence you accept
-  --sans-raccourci         leave the applications menu alone
-  --sans-films             do not make the high-definition movies
-  --effacer-films          with \"desinstaller\": also delete the high-definition movies
-  --effacer-sauvegarde     with \"desinstaller\": also delete the saved game (Memory Card)"
+  --folder=PATH            where to install
+  --no-copy-ahead          do not copy the game while the questions are asked
+  --accept-dlss-license    download NVIDIA DLSS, whose licence you accept
+  --no-shortcut            leave the applications menu alone
+  --no-films               do not make the high-definition movies
+  --remove-films           with \"uninstall\": also delete the high-definition movies
+  --remove-save            with \"uninstall\": also delete the saved game (Memory Card)"
 "Installeur de Jak X, sans fenêtre :
-  --texte                  poser les questions dans le terminal
-  --oui                    ne rien demander : les choix ci-dessous, ou ceux par défaut
-  --langue=LANGUE          langue du jeu et de l'installateur : {0}
-  --disque=CHEMIN          lecteur de disque ({1}) ; par défaut, le premier
+  --text                   poser les questions dans le terminal
+  --yes                    ne rien demander : les choix ci-dessous, ou ceux par défaut
+  --language=LANGUE        langue du jeu et de l'installateur : {0}
+  --drive=CHEMIN           lecteur de disque ({1}) ; par défaut, le premier
   --image=CHEMIN           image d'un disque que vous possédez, au lieu d'un lecteur
-  --dossier=CHEMIN         où installer
-  --sans-copie-avance      ne pas copier le jeu pendant les questions
-  --licence-dlss-acceptee  télécharger NVIDIA DLSS, dont vous acceptez la licence
-  --sans-raccourci         ne pas toucher au menu des applications
-  --sans-films             ne pas faire les films en haute définition
-  --effacer-films          avec « desinstaller » : effacer aussi les films en haute définition
-  --effacer-sauvegarde     avec « desinstaller » : effacer aussi la sauvegarde (Memory Card)"
+  --folder=CHEMIN          où installer
+  --no-copy-ahead          ne pas copier le jeu pendant les questions
+  --accept-dlss-license    télécharger NVIDIA DLSS, dont vous acceptez la licence
+  --no-shortcut            ne pas toucher au menu des applications
+  --no-films               ne pas faire les films en haute définition
+  --remove-films           avec « uninstall » : effacer aussi les films en haute définition
+  --remove-save            avec « uninstall » : effacer aussi la sauvegarde (Memory Card)"
 "Jak X-Installer ohne Fenster:
-  --texte                  Fragen im Terminal stellen
-  --oui                    nichts fragen: die Angaben unten oder die Standardwerte
-  --langue=SPRACHE         Sprache des Spiels und des Installers: {0}
-  --disque=PFAD            Disc-Laufwerk ({1}); standardmäßig das erste
+  --text                   Fragen im Terminal stellen
+  --yes                    nichts fragen: die Angaben unten oder die Standardwerte
+  --language=SPRACHE       Sprache des Spiels und des Installers: {0}
+  --drive=PFAD             Disc-Laufwerk ({1}); standardmäßig das erste
   --image=PFAD             Abbild einer eigenen Disc statt eines Laufwerks
-  --dossier=PFAD           Installationsordner
-  --sans-copie-avance      das Spiel nicht schon während der Fragen kopieren
-  --licence-dlss-acceptee  NVIDIA DLSS herunterladen, dessen Lizenz Sie akzeptieren
-  --sans-raccourci         Anwendungsmenü unverändert lassen
-  --sans-films             keine HD-Filmsequenzen erstellen
-  --effacer-films          mit „desinstaller“: auch die HD-Filmsequenzen löschen
-  --effacer-sauvegarde     mit „desinstaller“: auch den Spielstand (Memory Card) löschen"
+  --folder=PFAD            Installationsordner
+  --no-copy-ahead          das Spiel nicht schon während der Fragen kopieren
+  --accept-dlss-license    NVIDIA DLSS herunterladen, dessen Lizenz Sie akzeptieren
+  --no-shortcut            Anwendungsmenü unverändert lassen
+  --no-films               keine HD-Filmsequenzen erstellen
+  --remove-films           mit „uninstall“: auch die HD-Filmsequenzen löschen
+  --remove-save            mit „uninstall“: auch den Spielstand (Memory Card) löschen"
 "Instalador de Jak X, sin ventana:
-  --texte                  hacer las preguntas en el terminal
-  --oui                    no preguntar nada: las opciones de abajo o las predeterminadas
-  --langue=IDIOMA          idioma del juego y del instalador: {0}
-  --disque=RUTA            unidad de discos ({1}); por defecto, la primera
+  --text                   hacer las preguntas en el terminal
+  --yes                    no preguntar nada: las opciones de abajo o las predeterminadas
+  --language=IDIOMA        idioma del juego y del instalador: {0}
+  --drive=RUTA             unidad de discos ({1}); por defecto, la primera
   --image=RUTA             imagen de un disco que posea, en lugar de una unidad
-  --dossier=RUTA           dónde instalar
-  --sans-copie-avance      no copiar el juego durante las preguntas
-  --licence-dlss-acceptee  descargar NVIDIA DLSS, cuya licencia acepta
-  --sans-raccourci         no tocar el menú de aplicaciones
-  --sans-films             no crear los vídeos en alta definición
-  --effacer-films          con «desinstaller»: borrar también los vídeos en alta definición
-  --effacer-sauvegarde     con «desinstaller»: borrar también la partida guardada (Memory Card)"
+  --folder=RUTA            dónde instalar
+  --no-copy-ahead          no copiar el juego durante las preguntas
+  --accept-dlss-license    descargar NVIDIA DLSS, cuya licencia acepta
+  --no-shortcut            no tocar el menú de aplicaciones
+  --no-films               no crear los vídeos en alta definición
+  --remove-films           con «uninstall»: borrar también los vídeos en alta definición
+  --remove-save            con «uninstall»: borrar también la partida guardada (Memory Card)"
 "Installer di Jak X, senza finestra:
-  --texte                  porre le domande nel terminale
-  --oui                    non chiedere nulla: le scelte qui sotto o quelle predefinite
-  --langue=LINGUA          lingua del gioco e dell'installer: {0}
-  --disque=PERCORSO        lettore di dischi ({1}); per impostazione, il primo
+  --text                   porre le domande nel terminale
+  --yes                    non chiedere nulla: le scelte qui sotto o quelle predefinite
+  --language=LINGUA        lingua del gioco e dell'installer: {0}
+  --drive=PERCORSO         lettore di dischi ({1}); per impostazione, il primo
   --image=PERCORSO         immagine di un disco che possiede, invece di un lettore
-  --dossier=PERCORSO       dove installare
-  --sans-copie-avance      non copiare il gioco durante le domande
-  --licence-dlss-acceptee  scaricare NVIDIA DLSS, di cui accetta la licenza
-  --sans-raccourci         non toccare il menu delle applicazioni
-  --sans-films             non creare i filmati in alta definizione
-  --effacer-films          con «desinstaller»: eliminare anche i filmati in alta definizione
-  --effacer-sauvegarde     con «desinstaller»: eliminare anche il salvataggio (Memory Card)"
+  --folder=PERCORSO        dove installare
+  --no-copy-ahead          non copiare il gioco durante le domande
+  --accept-dlss-license    scaricare NVIDIA DLSS, di cui accetta la licenza
+  --no-shortcut            non toccare il menu delle applicazioni
+  --no-films               non creare i filmati in alta definizione
+  --remove-films           con «uninstall»: eliminare anche i filmati in alta definizione
+  --remove-save            con «uninstall»: eliminare anche il salvataggio (Memory Card)"
 "Установщик Jak X без окна:
-  --texte                  задавать вопросы в терминале
-  --oui                    ничего не спрашивать: параметры ниже или стандартные
-  --langue=ЯЗЫК            язык игры и установщика: {0}
-  --disque=ПУТЬ            дисковод ({1}); по умолчанию первый
+  --text                   задавать вопросы в терминале
+  --yes                    ничего не спрашивать: параметры ниже или стандартные
+  --language=ЯЗЫК          язык игры и установщика: {0}
+  --drive=ПУТЬ             дисковод ({1}); по умолчанию первый
   --image=ПУТЬ             образ принадлежащего вам диска вместо дисковода
-  --dossier=ПУТЬ           куда установить
-  --sans-copie-avance      не копировать игру, пока задаются вопросы
-  --licence-dlss-acceptee  загрузить NVIDIA DLSS, лицензию которого вы принимаете
-  --sans-raccourci         не трогать меню приложений
-  --sans-films             не создавать ролики высокой чёткости
-  --effacer-films          вместе с «desinstaller»: удалить и ролики высокой чёткости
-  --effacer-sauvegarde     вместе с «desinstaller»: удалить и сохранение (Memory Card)"
+  --folder=ПУТЬ            куда установить
+  --no-copy-ahead          не копировать игру, пока задаются вопросы
+  --accept-dlss-license    загрузить NVIDIA DLSS, лицензию которого вы принимаете
+  --no-shortcut            не трогать меню приложений
+  --no-films               не создавать ролики высокой чёткости
+  --remove-films           вместе с «uninstall»: удалить и ролики высокой чёткости
+  --remove-save            вместе с «uninstall»: удалить и сохранение (Memory Card)"
 "Instalador de Jak X, sem janela:
-  --texte                  fazer as perguntas no terminal
-  --oui                    não perguntar nada: as opções abaixo ou as predefinidas
-  --langue=IDIOMA          idioma do jogo e do instalador: {0}
-  --disque=CAMINHO         unidade de discos ({1}); por predefinição, a primeira
+  --text                   fazer as perguntas no terminal
+  --yes                    não perguntar nada: as opções abaixo ou as predefinidas
+  --language=IDIOMA        idioma do jogo e do instalador: {0}
+  --drive=CAMINHO          unidade de discos ({1}); por predefinição, a primeira
   --image=CAMINHO          imagem de um disco que possua, em vez de uma unidade
-  --dossier=CAMINHO        onde instalar
-  --sans-copie-avance      não copiar o jogo durante as perguntas
-  --licence-dlss-acceptee  transferir o NVIDIA DLSS, cuja licença aceita
-  --sans-raccourci         não mexer no menu de aplicações
-  --sans-films             não criar os filmes em alta definição
-  --effacer-films          com «desinstaller»: apagar também os filmes em alta definição
-  --effacer-sauvegarde     com «desinstaller»: apagar também o jogo guardado (Memory Card)";
+  --folder=CAMINHO         onde instalar
+  --no-copy-ahead          não copiar o jogo durante as perguntas
+  --accept-dlss-license    transferir o NVIDIA DLSS, cuja licença aceita
+  --no-shortcut            não mexer no menu de aplicações
+  --no-films               não criar os filmes em alta definição
+  --remove-films           com «uninstall»: apagar também os filmes em alta definição
+  --remove-save            com «uninstall»: apagar também o jogo guardado (Memory Card)";
 }
 /// The note left beside the game.
 /// The note left beside the game: written for Linux and NVIDIA, said of this system and this maker.
 pub fn note(m: crate::video::rebuild::Maker) -> String {
     use crate::video::rebuild::Maker; let t = NOTES[chosen::get()]; if cfg!(target_os = "linux") { return t.into(); } let mac = cfg!(target_os = "macos"); let (t, library) = t.split_once("\nNVIDIA DLSS").unwrap();
     let (system, play, remove, config, data) = if mac { ("macOS", "Jak X.app", "Jak X Uninstall.app", "~/Library/Application Support/ps2rt", "~/Library/Application Support/ps2rt") } else { ("Windows", "Jak X.exe", "Windows > Apps > Jak X: Combat Racing", r"%APPDATA%\ps2rt", r"%LOCALAPPDATA%\ps2rt") };
-    let mut t = t.replace("Linux", system).replace("desinstaller.sh", remove).replace("jouer.sh", play).replace("~/.config/ps2rt", config).replace("~/.local/share/ps2rt", data); if !mac { t = t.replace("/card1", r"\card1").replace("/films", r"\films").replace("/jakx.conf", r"\jakx.conf"); }
+    let mut t = t.replace("Linux", system).replace("uninstall.sh", remove).replace("desinstaller.sh", remove).replace("jouer.sh", play).replace("~/.config/ps2rt", config).replace("~/.local/share/ps2rt", data); if !mac { t = t.replace("/card1", r"\card1").replace("/films", r"\films").replace("/jakx.conf", r"\jakx.conf"); }
     if !mac { t += "\nNVIDIA DLSS"; t += library; } if m == Maker::Intel { let (a, b) = t.split_at(t.find("\nNVIDIA DLSS").unwrap()); return a.to_string() + &by(m, b).replace("dlss", "xess").replace("github.com/Intel/XeSS", "github.com/intel/xess"); } t
 }
 /// The same for the minimal configuration: no logo, no other films, nothing from NVIDIA.
 pub fn note_simple(data: &std::path::Path) -> String {
     let t = NOTES[chosen::get()].split_once("\nNVIDIA DLSS").unwrap().0; let t: String = t.lines().filter(|l| !l.contains("/films") && !l.contains("logo_console")).fold(String::new(), |t, l| t + l + "\n");
-    t.replace("Linux", "Windows").replace("desinstaller.sh", "Windows > Control Panel > Jak X: Combat Racing").replace("jouer.sh", "Jak X.exe").replace("~/.config/ps2rt/jakx.conf", r"%APPDATA%\ps2rt\jakx.conf").replace("~/.local/share/ps2rt/card1", &data.join("card1").to_string_lossy())
+    t.replace("Linux", "Windows").replace("uninstall.sh", "Windows > Control Panel > Jak X: Combat Racing").replace("desinstaller.sh", "Windows > Control Panel > Jak X: Combat Racing").replace("jouer.sh", "Jak X.exe").replace("~/.config/ps2rt/jakx.conf", r"%APPDATA%\ps2rt\jakx.conf").replace("~/.local/share/ps2rt/card1", &data.join("card1").to_string_lossy())
 }
 const NOTES: [&str; 7] = [include_str!("notes/en.txt"), include_str!("notes/fr.txt"), include_str!("notes/de.txt"), include_str!("notes/es.txt"), include_str!("notes/it.txt"), include_str!("notes/ru.txt"), include_str!("notes/pt.txt")];
 /// What to say when the graphics processor does not suit, and why there are no films in high definition.

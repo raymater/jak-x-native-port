@@ -17,7 +17,7 @@ pub fn plist(id: &str, name: &str, program: &str, game: bool) -> String {
 }
 /// What stands beside the program: name, contents, is it to be run?
 pub fn files() -> Vec<(&'static str, Vec<u8>, bool)> {
-    let remove = "#!/bin/sh\nhere=$(cd \"$(dirname \"$0\")/../../..\" && pwd) || exit 1\ncd /\nexec \"$here/Jak X.app/Contents/MacOS/ps2rt\" desinstaller \"$here\"\n";
+    let remove = "#!/bin/sh\nhere=$(cd \"$(dirname \"$0\")/../../..\" && pwd) || exit 1\ncd /\nexec \"$here/Jak X.app/Contents/MacOS/ps2rt\" uninstall \"$here\"\n";
     vec![("Jak X.app/Contents/Info.plist", plist("org.jakx.port", "Jak X", "ps2rt", true).into(), false), ("Jak X.app/Contents/PkgInfo", b"APPL????".to_vec(), false), ("Jak X Uninstall.app/Contents/Info.plist", plist("org.jakx.port.uninstall", "Jak X Uninstall", "uninstall", false).into(), false), ("Jak X Uninstall.app/Contents/MacOS/uninstall", remove.into(), true)]
 }
 fn mark() -> PathBuf { data().join("installed") }

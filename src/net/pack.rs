@@ -94,11 +94,11 @@ impl Pack {
     }
     /// The messages of a packet received; `new`: it is said for the first time, and tells how good the line is.
     fn open(&mut self, b: &[u8], new: bool) -> Result<Vec<Said>, Trouble> {
-        use Trouble::*; if !is_packet(b) { return Err(Garbage); } let (life, n) = (b[0] & 15, b[1]); let mut r = &b[2..];
+        use Trouble::*; if b.len() < 2 || !is_packet(b) { return Err(Garbage); } let (life, n) = (b[0] & 15, b[1]); let mut r = &b[2..];
         if self.their_life != Some(life) { self.their_life = Some(life); self.got.fill(None); self.high = n.wrapping_sub(1); self.first = self.high; } // someone new, or back from a silence
         let told = if b[0] & 32 != 0 { let (x, y) = r.split_at_checked(2).ok_or(Garbage)?; r = y; Some((x[0], x[1])) } else { None };
         let body = if b[0] & 16 != 0 { let (c, y) = r.split_at_checked(2).ok_or(Garbage)?; let o = self.restore(y, n)?; if check(&o).to_be_bytes() != *c { return Err(Missing); } o } else { r.to_vec() };
-        if let Some((high, before)) = told { for i in 0..9u8 { if i == 0 || before >> (i - 1) & 1 != 0 { if let Some(s) = &mut self.sent[high.wrapping_sub(i) as usize] { s.arrived = true; } } } }
+        if let Some((high, before)) = told { for i in 0..9u8 { if i == 0 || before >> (i - 1) & 1 != 0 { let index = high.wrapping_sub(i) as usize; if let Some(s) = self.sent.get_mut(index).and_then(Option::as_mut) { s.arrived = true; } } } }
         let ahead = n.wrapping_sub(self.high); if new { match n.wrapping_sub(self.first) { a @ 1..128 => { for _ in 1..a.min(16) { self.lost += (1.0 - self.lost) / MEMORY; } self.lost -= self.lost / MEMORY; self.first = n; } 240.. => self.lost = (self.lost - 1.0 / MEMORY).max(0.0), _ => {} } } // late is not lost
         if !(1..128).contains(&ahead) && self.got[n as usize].as_ref() == Some(&body) { self.owe = true; return Ok(vec![]); } if ahead < 128 { for i in 1..=ahead { self.got[self.high.wrapping_add(i) as usize] = None; } self.high = n; } self.owe = true;
         let mut v = vec![]; let mut r = &body[..]; loop {

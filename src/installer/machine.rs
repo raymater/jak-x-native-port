@@ -77,16 +77,16 @@ fn plain(n: &str) -> String { let n = n.replace("(R)", "").replace("(TM)", ""); 
 pub fn probe(library: Option<&str>) -> i32 {
     if let Some(l) = library { unsafe { std::env::set_var("PS2RT_DLSS_LIBRARY", l); } } let vk = Vk::new(None); let (kind, own, near, films, rtx) = vk.facts(); let mut works = false; let power = if library.is_none() && kind != "none" { super::trial::graphics(&vk) } else { 0.0 };
     if library.is_some() { let (d, ready) = rebuild::open(&vk); works = ready == Ready::Yes; if let Some(mut d) = d { d.close(&vk); } }
-    println!("carte|{}|{kind}|{own}|{}|{}|{}|{}|{power:.2}", vk.name(), near as u8, films, rtx as u8, works as u8); (kind == "none") as i32
+    println!("card|{}|{kind}|{own}|{}|{}|{}|{}|{power:.2}", vk.name(), near as u8, films, rtx as u8, works as u8); (kind == "none") as i32
 }
 fn card_from(said: &str) -> Option<Card> {
-    let l = said.lines().find_map(|l| l.strip_prefix("carte|"))?; let mut p: Vec<&str> = l.rsplitn(8, '|').collect(); p.reverse(); let [name, kind, own, near, films, rtx, works, power] = p[..] else { return None };
+    let l = said.lines().find_map(|l| l.strip_prefix("card|").or_else(|| l.strip_prefix("carte|")))?; let mut p: Vec<&str> = l.rsplitn(8, '|').collect(); p.reverse(); let [name, kind, own, near, films, rtx, works, power] = p[..] else { return None };
     (kind != "none").then(|| Card { name: name.into(), own: kind == "card", gigabytes: own.parse::<f64>().unwrap_or(0.0) as f32 / (1u64 << 30) as f32, near: near == "1", films: Kind::ALL.into_iter().filter(|k| films.parse::<u32>().unwrap_or(0) >> *k as u32 & 1 != 0).collect(), rtx: rtx == "1", dlss: works == "1", power: power.parse().unwrap_or(0.0) })
 }
 /// Asks the driver, for 40 seconds at the most; the error is what it said.
 pub fn ask_card(library: Option<&Path>) -> Result<Card, String> {
-    let me = std::env::current_exe().map_err(|e| e.to_string())?; let mut c = Command::new(me); c.arg("carte").env_remove("DISPLAY").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()); if let Some(l) = library { c.arg(l); }
-    let mut p = c.spawn().map_err(|e| e.to_string())?; let from = Instant::now(); while p.try_wait().is_ok_and(|s| s.is_none()) { if from.elapsed() > Duration::from_secs(40) { let _ = p.kill(); break; } std::thread::sleep(Duration::from_millis(20)); }
+    let me = std::env::current_exe().map_err(|e| e.to_string())?; let mut c = Command::new(me); c.arg("probe").env_remove("DISPLAY").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()); if let Some(l) = library { c.arg(l); }
+    let mut p = c.spawn().map_err(|e| e.to_string())?; let from = Instant::now(); while p.try_wait().is_ok_and(|s| s.is_none()) { if crate::sys::ending() || from.elapsed() > Duration::from_secs(40) { let _ = p.kill(); break; } std::thread::sleep(Duration::from_millis(20)); }
     let o = p.wait_with_output().map_err(|e| e.to_string())?; card_from(&String::from_utf8_lossy(&o.stdout)).ok_or_else(|| String::from_utf8_lossy(&o.stderr).lines().rev().find(|l| l.starts_with("error")).unwrap_or("the graphics driver does not answer").trim_start_matches("error: ").into())
 }
 pub fn driver_name(d: [u32; 3]) -> String { if d[2] == 0 { format!("{}.{:02}", d[0], d[1]) } else { format!("{}.{:02}.{:02}", d[0], d[1], d[2]) } }

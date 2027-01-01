@@ -9,7 +9,7 @@ const MANIFEST: &str = include_str!("../../../config/nvidia_icd.debian.json");
 pub const PROGRAM: &str = "ps2rt";
 /// What the player starts by hand when there is no shortcut.
 pub const PLAY: &str = "jouer.sh";
-const REMOVE: &str = "desinstaller.sh";
+const REMOVE: &str = "uninstall.sh";
 /// What stands beside the program: name, contents, is it to be run?
 pub fn files() -> Vec<(&'static str, Vec<u8>, bool)> { vec![("config/nvidia_icd.debian.json", MANIFEST.into(), false), (PLAY, include_bytes!("../../installer/play.sh").to_vec(), true), (REMOVE, include_bytes!("../../installer/remove.sh").to_vec(), true)] }
 fn share() -> PathBuf { told("XDG_DATA_HOME").unwrap_or_else(|| home().join(".local/share")) }

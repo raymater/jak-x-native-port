@@ -6,7 +6,7 @@ Langue        : « langue = francais » dans ces réglages (ou anglais, allemand
                 dans le jeu, Options puis Options de jeu ; chaque sauvegarde garde la sienne
 Sauvegardes   : ~/.local/share/ps2rt/card1
 Films HD      : ~/.local/share/ps2rt/films
-Désinstaller  : desinstaller.sh ; il demande s'il faut conserver votre sauvegarde (Memory Card)
+Désinstaller  : uninstall.sh ; il demande s'il faut conserver votre sauvegarde (Memory Card)
 
 JAKX.iso est la copie de votre propre disque. Elle est réservée à votre usage : ne la distribuez pas.
 Le logo « PlayStation 2 » s'affiche avant le jeu ; n'importe quelle touche le passe. « logo_console = non » dans les réglages le retire.

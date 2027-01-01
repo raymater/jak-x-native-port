@@ -34,7 +34,13 @@ impl MemoryCard {
     fn full(&self, name: &str) -> String { if name.starts_with('/') { name.into() } else { format!("{}{}{name}", self.here, if self.here.ends_with('/') { "" } else { "/" }) } }
     /// Path on the computer; `None` if the name is not acceptable.
     fn host(&self, name: &str) -> Option<String> {
-        let mut out = self.root.clone(); for s in self.full(name).split('/').filter(|s| !s.is_empty() && *s != ".") { if s == ".." || s.len() > 31 || s.bytes().any(|c| c < 32) { return None; } out += "/"; out += s; } Some(out)
+        let mut out = Path::new(&self.root).canonicalize().unwrap_or_else(|_| Path::new(&self.root).to_path_buf());
+        for s in self.full(name).split('/').filter(|s| !s.is_empty() && *s != ".") {
+            if s == ".." || s.len() > 31 || s.bytes().any(|c| c < 32) { return None; }
+            out.push(s);
+            if fs::symlink_metadata(&out).is_ok_and(|m| m.file_type().is_symlink()) { return None; }
+        }
+        Some(out.to_string_lossy().into_owned())
     }
     /// `CHANGED` the first time, then `OK`; and the free space in KB.
     pub fn info(&mut self) -> (i32, u32) {
@@ -88,5 +94,20 @@ impl File {
     fn store(&mut self) -> i32 {
         if !self.dirty { return OK; } let t = format!("{}.part~", self.path);
         let done = fs::File::create(&t).and_then(|mut h| { h.write_all(&self.data)?; h.sync_all() }).and_then(|_| fs::rename(&t, &self.path)); if done.is_err() { let _ = fs::remove_file(&t); return DENIED; } self.dirty = false; OK
+    }
+}
+#[cfg(unix)]
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn card_paths_do_not_follow_symlinks() {
+        use std::os::unix::fs::symlink;
+        let d = std::env::temp_dir().join(format!("card-links-{}", std::process::id())); let root = d.join("card"); let outside = d.join("outside");
+        fs::create_dir_all(&root).unwrap(); fs::create_dir_all(&outside).unwrap(); fs::write(outside.join("save"), "keep").unwrap();
+        symlink(&outside, root.join("link")).unwrap(); symlink(outside.join("save"), root.join("save-link")).unwrap();
+        let mut card = MemoryCard::new(root.to_string_lossy().into_owned());
+        assert_eq!(card.open("/link/save", 0x202), NO_ENTRY); assert_eq!(card.open("/save-link", 1), NO_ENTRY);
+        assert_eq!(fs::read_to_string(outside.join("save")).unwrap(), "keep"); fs::remove_dir_all(&d).unwrap();
     }
 }

@@ -90,7 +90,10 @@ impl Window {
     fn empty(x: Xcb, connection: Conn) -> Window { Window { way: None, x, connection, id: 0, depth: 0, gc: 0, root: 0, state: 0, full_atom: 0, delete: 0, name_atom: 0, utf8: 0, alt: false, down: [false; 256], next: None, closed: false, full: false, screen: [0; 2], keys: vec![], desk: None, layout: Layout::default(), text: String::new(), clipboard: 0, given: String::new() } }
     /// An ordinary window, with a pointer, in which pictures are put with `show`.
     pub fn plain(name: &str, w: u32, h: u32) -> Window {
-        Self::make(name, w, h, false, Some(Desk::default()))
+        Self::make_for(name, w, h, false, Some(Desk::default()), ID)
+    }
+    pub fn plain_installer(name: &str, w: u32, h: u32) -> Window {
+        Self::make_for(name, w, h, false, Some(Desk::default()), "jakx-installer")
     }
     fn learn_keys(&mut self) {
         let me = self; let r = unsafe { (me.x.xcb_get_keyboard_mapping_reply)(me.connection, (me.x.xcb_get_keyboard_mapping)(me.connection, 8, 248), null_mut()) };
@@ -103,6 +106,9 @@ impl Window {
         let rows = (60000 / w).max(1); for (i, p) in picture[..(w * h) as usize].chunks((w * rows) as usize).enumerate() { unsafe { (self.x.xcb_put_image)(self.connection, 2, self.id, self.gc, w as u16, (p.len() as u32 / w) as u16, 0, (i as u32 * rows) as i16, 0, self.depth, p.len() as u32 * 4, p.as_ptr().cast()); } } unsafe { (self.x.xcb_flush)(self.connection); }
     }
     fn make(name: &str, w: u32, h: u32, full: bool, desk: Option<Desk>) -> Window {
+        Self::make_for(name, w, h, full, desk, ID)
+    }
+    fn make_for(name: &str, w: u32, h: u32, full: bool, desk: Option<Desk>, id: &str) -> Window {
         let Some(x) = Xcb::open() else { stop!("cannot open a window: libxcb is not installed") }; let mut n = 0; let c = unsafe { (x.xcb_connect)(std::ptr::null(), &mut n) }; if unsafe { (x.xcb_connection_has_error)(c) } != 0 { unsafe { (x.xcb_disconnect)(c) }; stop!("cannot open a window: no X11 or XWayland display"); }
         let mut me = Self::empty(x, c); (me.full, me.desk) = (full, desk); let x = &me.x;
         unsafe {
@@ -117,7 +123,7 @@ impl Window {
             (x.xcb_create_window)(c, 0, me.id, s.root, 0, 0, w as u16, h as u16, 0, 1, s.visual, 2 | 1 << 11 | 1 << 14, v.as_ptr()); } (x.xcb_free_cursor)(c, cursor); (x.xcb_free_gc)(c, gc); (x.xcb_free_pixmap)(c, none);
         }
         let protocols = me.atom("WM_PROTOCOLS"); me.delete = me.atom("WM_DELETE_WINDOW"); me.state = me.atom("_NET_WM_STATE"); me.full_atom = me.atom("_NET_WM_STATE_FULLSCREEN"); me.name_atom = me.atom("_NET_WM_NAME"); me.utf8 = me.atom("UTF8_STRING"); me.clipboard = me.atom("CLIPBOARD"); me.learn_keys();
-        me.property(protocols, ATOM, 32, &me.delete.to_ne_bytes()); me.property(67, STRING, 8, format!("{ID}\0{ID}\0").as_bytes()); me.property(me.atom("_KDE_NET_WM_DESKTOP_FILE"), me.utf8, 8, ID.as_bytes()); me.property(me.atom("_NET_WM_PID"), CARDINAL, 32, &std::process::id().to_ne_bytes()); // by which the desktop finds the shortcut and its picture
+        me.property(protocols, ATOM, 32, &me.delete.to_ne_bytes()); me.property(67, STRING, 8, format!("{id}\0{id}\0").as_bytes()); me.property(me.atom("_KDE_NET_WM_DESKTOP_FILE"), me.utf8, 8, id.as_bytes()); me.property(me.atom("_NET_WM_PID"), CARDINAL, 32, &std::process::id().to_ne_bytes()); // by which the desktop finds the shortcut and its picture
          me.title(name); if full { me.property(me.state, ATOM, 32, &me.full_atom.to_ne_bytes()); }
         unsafe { (me.x.xcb_map_window)(c, me.id); (me.x.xcb_flush)(c); } me
     }

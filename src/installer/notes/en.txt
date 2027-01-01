@@ -6,7 +6,7 @@ Language      : "langue = anglais" in those settings (or francais, allemand, esp
                 in the game, Options then Game Options; each saved game keeps its own
 Saved games   : ~/.local/share/ps2rt/card1
 HD movies     : ~/.local/share/ps2rt/films
-Uninstall     : desinstaller.sh; asks whether to keep your saved game (Memory Card)
+Uninstall     : uninstall.sh; asks whether to keep your saved game (Memory Card)
 
 JAKX.iso is the copy of your own disc. It is for your use only: do not distribute it.
 The "PlayStation 2" logo is shown before the game; any key skips it. "logo_console = non" in the settings removes it.

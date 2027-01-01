@@ -8,6 +8,8 @@ pub fn art(i: usize) -> &'static Picture {
     static A: [OnceLock<Picture>; ARTS] = [const { OnceLock::new() }; ARTS]; const FILES: [&[u8]; ARTS] = [include_bytes!("art/1.jpg"), include_bytes!("art/2.jpg"), include_bytes!("art/3.jpg")]; A[i].get_or_init(|| jpeg(FILES[i]).expect("artwork"))
 }
 pub fn logo() -> &'static Picture { static L: OnceLock<Picture> = OnceLock::new(); L.get_or_init(|| png(include_bytes!("art/logo.png")).expect("logo")) }
+/// The icon supplied for the installer, kept in the executable and independent of the player's disc.
+pub fn installer_icon() -> &'static Picture { static I: OnceLock<Picture> = OnceLock::new(); I.get_or_init(|| png(include_bytes!("art/icon-install.png")).expect("installer icon")) }
 fn two(b: &[u8], o: usize) -> Option<usize> { Some((*b.get(o)? as usize) << 8 | *b.get(o + 1)? as usize) }
 const ZIGZAG: [u8; 64] = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63];
 /// The bits of a scan, the first in the highest place.
@@ -70,7 +72,7 @@ pub fn inflate(b: &[u8]) -> Option<Vec<u8>> {
     }
 }
 /// Eight bits per colour and transparency.
-fn png(b: &[u8]) -> Option<Picture> {
+pub fn png(b: &[u8]) -> Option<Picture> {
     let (mut o, mut packed, mut w, mut h) = (8, vec![], 0, 0);
     loop { let n = two(b, o + 2)? | two(b, o)? << 16; let d = b.get(o + 8..o + 8 + n)?; match &b[o + 4..o + 8] { b"IHDR" => { (w, h) = (two(d, 2)?, two(d, 6)?); if d[8..13] != [8, 6, 0, 0, 0] { return None; } } b"IDAT" => packed.extend(d), b"IEND" => break, _ => {} } o += 12 + n; }
     let raw = inflate(packed.get(2..)?)?; let line = w * 4; let mut old = vec![0u8; line]; let mut dots = Vec::with_capacity(w * h);

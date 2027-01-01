@@ -375,9 +375,29 @@ impl Behind {
 fn compose(u: &Ui, back: &[u32], to: &mut Vec<u32>, w: usize, h: usize) { to.clear(); to.extend_from_slice(back); if let Some((p, place)) = &u.drive { drive::paint(p, *place, to, w, h); } u.o.paint(to, w, h); for ([x, y, r, thick], v) in &u.rings { pictures::ring(*x, *y, *r, *thick, v, to, w, h); } for (s, [x, y, size], c) in &u.signs { pictures::sign(*s, *x, *y, *size, *c, to, w, h); } for (i, [x, y, wide]) in &u.flags { pictures::flag(*i, *x, *y, *wide, to, w, h); } pictures::place(pictures::logo(), -787.0, 42.0, 354.0, to, w, h); if !u.tip.is_empty() { u.tip.paint(to, w, h); } }
 /// Where the animation goes in a window of that size: its upper left corner, and how wide it is. In the middle of what is above the progress, both ways.
 fn stage(w: usize, h: usize) -> (usize, usize, usize) { const ACROSS: f32 = 540.0; let k = h as f32 / 1080.0; let left = (w as f32 / 2.0 + (EDGE + 3.0) * k).max(0.0); let room = w as f32 - left; let wide = (ACROSS * k).min(room * 0.9); ((left + (room - wide) / 2.0).round() as usize, ((BAND * k - wide * 0.55) / 2.0).round().max(0.0) as usize, wide as usize) }
+fn installer_desktop_icon() {
+    #[cfg(target_os = "linux")]
+    {
+        let icon = pictures::installer_icon();
+        let share = std::env::var_os("XDG_DATA_HOME").map(std::path::PathBuf::from).unwrap_or_else(|| crate::sys::home().join(".local/share"));
+        let directory = share.join("icons/hicolor/128x128/apps");
+        let _ = std::fs::create_dir_all(&directory);
+        for s in [16usize, 32, 48, 128] {
+            let mut rgba = Vec::with_capacity(s * s * 4);
+            for py in 0..s { for px in 0..s { let ix = px * icon.w / s; let iy = py * icon.h / s; rgba.extend_from_slice(&icon.dots[iy * icon.w + ix]); } }
+            let png = crate::game::icon::png(&rgba, s);
+            let _ = std::fs::write(directory.join(format!("jakx-installer-{s}.png")), png);
+        }
+        let _ = std::fs::write(directory.join("jakx-installer.png"), crate::game::icon::png(&{
+            let s = 128usize; let mut rgba = Vec::with_capacity(s * s * 4);
+            for py in 0..s { for px in 0..s { let ix = px * icon.w / s; let iy = py * icon.h / s; rgba.extend_from_slice(&icon.dots[iy * icon.w + ix]); } }
+            rgba
+        }, 128));
+    }
+}
 /// `gone`: the folder to uninstall.
 pub fn run(gone: Option<PathBuf>) -> i32 {
-    let mut a = App::new(gone); words::speak(&a.language); let mut win = Window::plain(words::WINDOW.now(), 1296, 864); let mut u = Ui::default(); let mut last = (Sheet::default(), vec![], vec![], None, Sheet::default(), vec![]); let mut picture = vec![]; let mut page = a.page; a.start();
+    let mut a = App::new(gone); words::speak(&a.language); #[cfg(target_os = "linux")] installer_desktop_icon(); let mut win = Window::plain(words::WINDOW.now(), 1296, 864); let icon = pictures::installer_icon(); let mut window_icon = vec![]; for s in [16usize, 32, 48, 128] { let (x, y) = (icon.w as f32 / s as f32, icon.h as f32 / s as f32); window_icon.extend([s as u32, s as u32]); for py in 0..s { for px in 0..s { let ix = ((px as f32 + 0.5) * x - 0.5).clamp(0.0, icon.w as f32 - 1.0) as usize; let iy = ((py as f32 + 0.5) * y - 0.5).clamp(0.0, icon.h as f32 - 1.0) as usize; let p = icon.dots[iy * icon.w + ix]; window_icon.push(u32::from_be_bytes([p[3], p[0], p[1], p[2]])); } } } win.icon(&window_icon); let mut u = Ui::default(); let mut last = (Sheet::default(), vec![], vec![], None, Sheet::default(), vec![]); let mut picture = vec![]; let mut page = a.page; a.start();
     let mut back = Behind { scene: (0, false), size: (0, 0), from: vec![], to: vec![], now: vec![], since: None }; let mut language = a.language; let mut ride: Option<Ride> = None; let mut pads = Pads::default(); let mut own = true; let mut pointer = [0.0; 2]; // own: the player has not moved yet on this page: what goes on is ready to be pressed
     while !a.quit {
         win.poll(); if win.closed || sys::ending() { if a.busy() { a.back.halt.store(EVERYTHING, Relaxed); while a.busy() { std::thread::sleep(Duration::from_millis(20)); } } break; }

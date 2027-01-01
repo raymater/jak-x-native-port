@@ -6,7 +6,7 @@ Sprache       : „langue = allemand“ in diesen Einstellungen (oder anglais, f
                 im Spiel in den Optionen; jeder Spielstand behält seine eigene
 Spielstände   : ~/.local/share/ps2rt/card1
 HD-Sequenzen  : ~/.local/share/ps2rt/films
-Deinstallieren: desinstaller.sh; fragt, ob Ihr Spielstand (Memory Card) erhalten bleibt
+Deinstallieren: uninstall.sh; fragt, ob Ihr Spielstand (Memory Card) erhalten bleibt
 
 JAKX.iso ist die Kopie Ihrer eigenen Disc. Sie ist nur für Ihren Gebrauch bestimmt: Geben Sie sie nicht weiter.
 Das „PlayStation 2“-Logo erscheint vor dem Spiel; jede Taste überspringt es. „logo_console = non“ in den Einstellungen entfernt es.
