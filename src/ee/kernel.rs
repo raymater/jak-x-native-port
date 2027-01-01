@@ -325,16 +325,19 @@ impl Kernel {
         if let Some(f) = from { let n = crate::sys::now(); eprintln!("[file] at {:.3} s of the game, {:.3} s here: {:.2} ms", self.ee.time() as f64 / 294912000.0, n as f64 / 1e9 % 10000.0, (n - f) as f64 / 1e6); }
         if matches!(sid, 0xfab0 | 0xfab1 | 0xfab5) { self.tell(|h, k| h.sound(k, sid, fun, data)); }
         if self.trace_rpc { let n = (data.len() / 4).min(if sid >> 4 == 0xfab { 64 } else { 12 }); eprintln!("[rpc] {sid:08x} fn={fun:x} in({:x}): {:08x?} out({out_size:x}): {:08x?}", data.len(), (0..n).map(|k| word(data, k)).collect::<Vec<_>>(), &o.0[..o.0.len().min(4)]); }
-        if out != 0 && out_size <= o.1 {
-            let n = out_size.min(o.0.len().saturating_mul(4));
-            if n != 0 && (out & 0x1fffffff) as usize <= Memory::RAM_SIZE as usize && n <= Memory::RAM_SIZE as usize - (out & 0x1fffffff) as usize {
-                if let Some(to) = self.ee.mem.bytes(out & 0x1fffffff, n) { to.copy_from_slice(&o.bytes()[..n]); }
-            } else { stop!("RPC reply outside memory"); }
+        if out != 0 && out_size != 0 {
+            let n = out_size.min(o.1).min(o.0.len().saturating_mul(4));
+            if n != 0 {
+                let at = out & 0x1fffffff;
+                if at as usize <= Memory::RAM_SIZE as usize && n <= Memory::RAM_SIZE as usize - at as usize {
+                    if let Some(to) = self.ee.mem.bytes(at, n) { to.copy_from_slice(&o.bytes()[..n]); }
+                }
+            }
         }
     }
     fn log_load(&self, name: &str, what: &str) { eprintln!("[load] {name}: {what}"); }
     /// Main memory for a transfer the program asked for; `None` if it does not fit.
-    fn room(&mut self, at: u32, n: usize) -> Option<&mut [u8]> { let at = at & 0x1fffffff; let n = n.min(Memory::RAM_SIZE as usize); let end = (at as usize).checked_add(n)?; if end <= Memory::RAM_SIZE as usize { self.ee.mem.bytes(at, n) } else { None } }
+    fn room(&mut self, at: u32, n: usize) -> Option<&mut [u8]> { let at = at & 0x1fffffff; let n = n.min(Memory::RAM_SIZE as usize); let end = at as usize + n; (end <= Memory::RAM_SIZE as usize).then(|| self.ee.mem.bytes(at, n)).flatten() }
     /// Answers one request; false when the function is not known.
     fn serve(&mut self, sid: u32, fun: u32, data: &[u8], o: &mut Reply) -> bool {
         let i = |k: usize| word(data, k); let iso = self.iso.clone(); let first = |dirs: &[&str], name: &str| dirs.iter().find_map(|d| iso.find(&format!("{d}{name}")));
@@ -455,7 +458,7 @@ impl Kernel {
         let len = 64usize.saturating_add(extra & !15);
         let Some(object) = l.data.get(l.pos..l.pos.saturating_add(len)) else { stop!("archive object overruns {}", l.name) };
         let last = l.left == 1; let to = (if last { l.top } else { l.buf[l.turn] }) & 0x1fffffff; l.turn ^= 1; // the final object goes to the heap top, where the program links it in place
-        match self.room(to, len) { Some(b) => b.copy_from_slice(object), None => stop!("archive object outside memory") } l.pos += len; l.left -= 1; self.flush(); o.put(0, if last { 0 } else { 2 << 16 }); o.put(1, to);
+        match self.room(to, len) { Some(b) => b.copy_from_slice(object), None => {} } l.pos += len; l.left -= 1; self.flush(); o.put(0, if last { 0 } else { 2 << 16 }); o.put(1, to);
         if last { l.data = vec![]; self.archives.insert(l.name.to_ascii_uppercase()); } self.loader = l;
     }
     // ---- controllers
