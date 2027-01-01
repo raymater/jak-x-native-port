@@ -50,6 +50,13 @@ pub fn proposed_language(before: bool) -> Language {
 /// What the disc has in it.
 pub fn spoken(l: &Language) -> &'static str { if l.voices.is_some() { &words::WITH_VOICES } else { &words::WITHOUT_VOICES }.now() }
 pub fn installed(folder: &Path) -> bool { folder.join(LIST).is_file() && folder.join(PROGRAM).is_file() }
+/// Reads the version recorded in the first line of installation.txt.
+pub fn installed_version(folder: &Path) -> Option<String> {
+    let first = fs::read_to_string(folder.join(LIST)).ok()?.lines().next()?.trim_start().to_string();
+    let pos = first.find("version ")? + "version ".len();
+    let version = first[pos..].split(|c: char| c == ':' || c.is_whitespace()).next()?.trim();
+    (!version.is_empty()).then(|| version.to_string())
+}
 /// The first folder of this path that exists.
 fn existing(p: &Path) -> PathBuf { p.ancestors().find(|a| a.is_dir()).unwrap_or(Path::new("/")).into() }
 pub fn free_room(p: &Path) -> u64 { sys::room(&existing(p)) }
@@ -197,7 +204,7 @@ pub fn install(p: &Plan, stop: &dyn Fn() -> bool, said: &mut Say) -> Result<Vec<
     let mut without = None; if p.films.tool() { said(Stage::Ffmpeg, 0.0, words::UNPACKING.now().into()); if let Err(e) = tool(&mut w, &mut |f, t| said(Stage::Ffmpeg, f, t)) { drop_tool(&mut w); if e == STOPPED { notes.push(words::FILMS_NOT.with(&[words::FFMPEG_ASIDE.now()])); return Ok(notes); } without = Some(words::FFMPEG_NOT.with(&[&e])); } } // the computer's own may still do
     if p.films.kind().is_some() { said(Stage::Films, 0.0, words::FIRST_FILMS.now().into()); match w.films(&mut |f, t| said(Stage::Films, f, t)) { Ok(()) => drop_tool(&mut w), Err(e) => { if e == words::no_films() { drop_tool(&mut w); } notes.push(words::FILMS_NOT.with(&[without.as_ref().filter(|_| e == words::no_films()).unwrap_or(&e)])); } } } Ok(notes)
 }
-fn listed(folder: &Path) -> Vec<String> { fs::read_to_string(folder.join(LIST)).unwrap_or_default().lines().filter(|l| !l.starts_with('#') && !l.is_empty() && Path::new(l).components().all(|c| matches!(c, Component::Normal(_)))).map(String::from).collect() }
+fn listed(folder: &Path) -> Vec<String> { fs::read_to_string(folder.join(LIST)).unwrap_or_default().lines().filter(|l| !l.starts_with('#') && !l.is_empty() && Path::new(l).components().all(|c| matches!(c, Component::Normal(_))) && folder.join(l).is_file()).map(String::from).collect() }
 /// Walks only real directories below the installation root; an intermediate symlink must never redirect cleanup elsewhere.
 fn safe_parent(root: &Path, relative: &Path) -> Option<PathBuf> {
     let mut at = root.to_path_buf();
