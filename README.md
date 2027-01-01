@@ -85,15 +85,6 @@ Split screen as on the console, local network, and **online from player to playe
 
 These figures are estimates, for 60 pictures per second in 720p with the graphics options at their lowest. The installer tries your PC and tells you whether it is suitable.
 
-**What has really been tested**
-
-| | |
-|---|---|
-| **Linux** | The reference: played and measured on a real PC (GeForce RTX 3070, Ryzen 7, KDE Wayland) |
-| **Windows, both versions** | Run under Wine only, never yet on a real Windows |
-| **macOS** | **Trial version**: never started on a real Mac |
-| **Not yet tried on real equipment** | HDR screens, 5.1 amplifiers, handhelds, online play through real home routers, and most gamepads other than the Xbox One S and the DualSense |
-
 Reports are welcome in the [issues](../../issues).
 
 The old Windows version keeps the original textures and movies, from 640x480 to 1920x1080, and does without DLSS, HDR and 120 pictures per second.
